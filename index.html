@@ -4,74 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>¿Dónde Pones la Raya?</title>
+  <!-- Tailwind CSS para diseño minimalista y adaptable -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Firebase JS SDK v10 Compat (App + Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
-    /* =========================================================================
-       VARIABLES Y ESTILO MINIMALISTA
-       ========================================================================= */
     :root {
-      --bg: #FAF9F6;
-      --surface: #FFFFFF;
-      --surface-soft: #F5F4F0;
-      --border: #E5E5E0;
-      --border-strong: #D1D1CA;
-      --text: #18181B;
-      --text-muted: #71717A;
-      --text-light: #A1A1AA;
-
-      --accent-all: #18181B;
-      --accent-past: #D97706;
-      --accent-present: #4F46E5;
-      --accent-future: #0D9488;
-      --accent-unpop: #E11D48;
-
-      --past-bg: #FEF3C7;
-      --present-bg: #E0E7FF;
-      --future-bg: #CCFBF1;
-      --unpop-bg: #FFF1F2;
-
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
-      --shadow-md: 0 8px 24px -8px rgba(24, 24, 27, 0.08), 0 2px 6px -2px rgba(24, 24, 27, 0.04);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-      min-height: 100dvh;
+      --thumb-color: #111827;
     }
 
     body {
-      display: flex;
-      justify-content: center;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 480px;
-      min-height: 100dvh;
-      padding: 16px 18px 28px;
-      display: flex;
-      flex-direction: column;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAFAFA;
+      color: #111827;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .screen {
       display: none;
-      flex-direction: column;
-      flex: 1;
-      animation: fadeUp 0.22s ease;
+      animation: fadeUp 0.2s ease-out;
     }
+
     .screen.active {
       display: flex;
     }
@@ -81,1307 +39,601 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .hidden { display: none !important; }
-
-    /* =========================================================================
-       CABECERAS Y TARJETAS
-       ========================================================================= */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 38px;
-      margin-bottom: 14px;
-      gap: 8px;
+    /* Deslizador táctil fluido sin scroll accidental */
+    .slider-zone {
+      touch-action: none;
     }
 
-    .topbar-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--text);
-    }
-
-    .hero {
-      text-align: center;
-      padding: 28px 0 24px;
-    }
-
-    .hero h1 {
-      margin: 0;
-      font-size: 1.85rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-    }
-
-    .hero p {
-      margin: 8px 0 0;
-      font-size: 0.95rem;
-      color: var(--text-muted);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 14px;
-    }
-
-    .card-elevated {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px 20px;
-      box-shadow: var(--shadow-md);
-      margin-bottom: 16px;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-
-    /* =========================================================================
-       BOTONES E INPUTS
-       ========================================================================= */
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: none;
-      background: none;
-      color: inherit;
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-    }
-    button:active {
-      transform: scale(0.985);
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: var(--text);
-      color: #FFFFFF;
-      font-size: 0.98rem;
-      font-weight: 600;
-      padding: 15px 18px;
-      border-radius: var(--radius-md);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    .btn-primary:hover { background: #27272A; }
-    .btn-primary:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn-secondary {
-      width: 100%;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 0.94rem;
-      font-weight: 600;
-      padding: 13px 16px;
-      border-radius: var(--radius-md);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    .btn-secondary:hover { background: var(--surface-soft); border-color: var(--border-strong); }
-
-    .btn-ghost {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .btn-ghost:hover { background: var(--surface-soft); color: var(--text); }
-
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.95rem;
-    }
-    .icon-btn:hover { background: var(--surface-soft); color: var(--text); }
-
-    .mode-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .mode-btn {
-      width: 100%;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      text-align: left;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: var(--shadow-sm);
-    }
-    .mode-btn:hover { border-color: var(--text); }
-    .mode-btn.featured {
-      background: var(--text);
-      border-color: var(--text);
-      color: #FFFFFF;
-    }
-    .mode-btn.featured .mode-sub { color: #D4D4D8; }
-    .mode-name {
-      display: block;
-      font-size: 1.02rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .mode-sub {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-    .mode-arrow {
-      font-size: 1.2rem;
-      opacity: 0.7;
-      flex-shrink: 0;
-    }
-
-    .field {
-      margin-bottom: 14px;
-    }
-    .field:last-child { margin-bottom: 0; }
-    .field label {
-      display: block;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-    .input {
-      width: 100%;
-      border: 1.5px solid var(--border);
-      background: var(--bg);
-      border-radius: var(--radius-md);
-      padding: 13px 14px;
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text);
-      outline: none;
-    }
-    .input:focus {
-      border-color: var(--text);
-      background: var(--surface);
-    }
-    .input-code {
-      text-transform: uppercase;
-      text-align: center;
-      font-size: 1.6rem;
-      font-weight: 800;
-      letter-spacing: 0.28em;
-    }
-
-    .footer-stack {
-      margin-top: auto;
-      padding-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .footer-links {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* =========================================================================
-       JUGADORES (1 SOLO MÓVIL)
-       ========================================================================= */
-    .players-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .player-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 6px 8px 6px 12px;
-    }
-
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .player-name-input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--text);
-      outline: none;
-      padding: 6px 2px;
-      min-width: 0;
-    }
-
-    .btn-del {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      color: var(--text-light);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.15rem;
-    }
-    .btn-del:hover { background: #FEE2E2; color: #DC2626; }
-
-    .btn-add {
-      width: 100%;
-      padding: 10px;
-      border-radius: var(--radius-sm);
-      border: 1px dashed var(--border-strong);
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-    .btn-add:hover { border-color: var(--text); color: var(--text); background: var(--surface-soft); }
-
-    /* =========================================================================
-       SELECTOR DE CATEGORÍA
-       ========================================================================= */
-    .deck-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .deck-btn {
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .deck-btn.selected {
-      border-color: var(--text);
-      background: var(--surface-soft);
-      box-shadow: 0 0 0 1px var(--text);
-    }
-    .deck-btn-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .deck-btn-count {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-    .cat-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    /* =========================================================================
-       BADGES DE ÉPOCA Y TARJETA DE TEMA
-       ========================================================================= */
-    .era-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .era-P { background: var(--past-bg); color: var(--accent-past); }
-    .era-A { background: var(--present-bg); color: var(--accent-present); }
-    .era-F { background: var(--future-bg); color: var(--accent-future); }
-
-    .topic-text {
-      margin: 0 0 14px;
-      font-size: 1.24rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.35;
-    }
-
-    .extremes-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 12px;
-      border-top: 1px solid var(--surface-soft);
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .extremes-row span:first-child { flex: 1; text-align: left; }
-    .extremes-row span:last-child { flex: 1; text-align: right; }
-
-    /* =========================================================================
-       PANTALLA DE PRIVACIDAD (PASAR MÓVIL)
-       ========================================================================= */
-    .pills {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    .pill {
-      height: 5px;
-      width: 20px;
-      border-radius: 999px;
-      background: var(--border);
-    }
-    .pill.done { background: var(--text); }
-    .pill.current { width: 32px; }
-
-    .pass-box {
-      text-align: center;
-      padding: 28px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      margin: auto 0;
-    }
-
-    .avatar-lg {
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      color: #FFFFFF;
-      font-size: 1.3rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .pass-label {
-      margin: 0;
-      font-size: 0.86rem;
-      color: var(--text-muted);
-    }
-
-    .pass-name {
-      margin: 0;
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    /* =========================================================================
-       SLIDER DE VOTO (0 A 100)
-       ========================================================================= */
-    .player-pill-banner {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.86rem;
-      font-weight: 700;
-      margin: 0 auto 14px;
-    }
-
-    .slider-val-box {
-      text-align: center;
-      margin-bottom: 16px;
-    }
-    .slider-num {
-      font-size: 2.3rem;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-    }
-    .slider-hint {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 5px;
-    }
-
-    .range-wrap {
-      padding: 16px 0;
-    }
-
-    input[type="range"].spectrum-range {
+    input[type="range"].spectrum-slider {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
       height: 14px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #E5E5E0 0%, #D4D4CC 50%, #E5E5E0 100%);
+      background: linear-gradient(90deg, #E5E7EB 0%, #D1D5DB 50%, #E5E7EB 100%);
       outline: none;
       cursor: pointer;
       touch-action: none;
     }
-    input[type="range"].spectrum-range::-webkit-slider-thumb {
+
+    input[type="range"].spectrum-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
       width: 38px;
       height: 38px;
-      border-radius: 50%;
-      background: var(--thumb-color, #18181B);
+      border-radius: 9999px;
+      background: var(--thumb-color);
       border: 4px solid #FFFFFF;
-      box-shadow: 0 3px 12px rgba(24, 24, 27, 0.25);
+      box-shadow: 0 3px 12px rgba(17, 24, 39, 0.25);
       cursor: grab;
+      transition: transform 0.1s ease;
     }
-    input[type="range"].spectrum-range::-moz-range-thumb {
+
+    input[type="range"].spectrum-slider::-webkit-slider-thumb:active {
+      transform: scale(1.08);
+      cursor: grabbing;
+    }
+
+    input[type="range"].spectrum-slider::-moz-range-thumb {
       width: 38px;
       height: 38px;
-      border-radius: 50%;
-      background: var(--thumb-color, #18181B);
+      border-radius: 9999px;
+      background: var(--thumb-color);
       border: 4px solid #FFFFFF;
-      box-shadow: 0 3px 12px rgba(24, 24, 27, 0.25);
+      box-shadow: 0 3px 12px rgba(17, 24, 39, 0.25);
       cursor: grab;
     }
 
-    .slider-ends {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 8px;
-    }
-    .slider-end {
-      flex: 1;
-      font-size: 0.84rem;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-    .slider-end.right { text-align: right; }
-    .slider-end small {
-      display: block;
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--text-light);
-      margin-bottom: 2px;
-    }
-
-    /* =========================================================================
-       SALA MULTIDISPOSITIVO (CÓDIGO, CHIPS, COMPARTIR)
-       ========================================================================= */
-    .code-box {
-      text-align: center;
-      padding: 20px 16px;
-      background: var(--bg);
-      border: 1.5px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-      margin-bottom: 12px;
-    }
-    .code-box-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-    .code-box-val {
-      font-size: 2.6rem;
-      font-weight: 900;
-      letter-spacing: 0.24em;
-      padding-left: 0.24em;
-      line-height: 1.1;
-    }
-
-    .share-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .btn-share {
-      padding: 11px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.82rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .btn-share:hover { background: var(--surface-soft); }
-    .btn-share.wa {
-      grid-column: 1 / -1;
-      background: #ECFDF5;
-      border-color: #A7F3D0;
-      color: #065F46;
-    }
-    .btn-share.wa:hover { background: #D1FAE5; }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-    .chip.ready {
-      background: #ECFDF5;
-      border-color: #6EE7B7;
-      color: #065F46;
-    }
-
-    .wait-box {
-      text-align: center;
-      padding: 14px;
-      border-radius: var(--radius-md);
-      background: var(--surface-soft);
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
-    .alert-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: var(--radius-md);
-      background: var(--past-bg);
-      color: #92400E;
-      font-size: 0.83rem;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-    .alert-bar button {
-      background: #92400E;
-      color: #FFFFFF;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    /* =========================================================================
-       PANTALLA DE REVELACIÓN (ESPECTRO ANTI-SOLAPAMIENTO + OPINIÓN IMPOPULAR)
-       ========================================================================= */
-    .spectrum-wrap {
-      padding: 18px 4px 6px;
-    }
-
-    .markers-stage {
+    /* Toggle interruptor minimalista */
+    .toggle-switch {
       position: relative;
-      width: 100%;
-      min-height: 70px;
-      margin-bottom: 6px;
-    }
-
-    .mean-line {
-      position: absolute;
-      top: 0;
-      bottom: -14px;
-      width: 0;
-      border-left: 2px dashed #A1A1AA;
-      z-index: 1;
-      pointer-events: none;
-    }
-    .mean-badge {
-      position: absolute;
-      top: -18px;
-      transform: translateX(-50%);
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      background: var(--surface);
-      padding: 1px 6px;
-      border-radius: 4px;
-      white-space: nowrap;
-    }
-
-    .pin {
-      position: absolute;
-      transform: translateX(-50%);
-      bottom: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      z-index: 2;
-    }
-    .pin-bubble {
-      padding: 4px 9px;
+      width: 44px;
+      height: 24px;
       border-radius: 999px;
-      color: #FFFFFF;
-      font-size: 0.73rem;
-      font-weight: 700;
-      white-space: nowrap;
-      max-width: 112px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-    }
-    .pin-stem {
-      width: 2px;
-      opacity: 0.45;
-      border-radius: 2px;
+      background: #D1D5DB;
+      transition: background-color 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
-    .reveal-track {
-      position: relative;
-      height: 10px;
-      border-radius: 999px;
-      background: var(--border);
+    .toggle-switch.on {
+      background: #111827;
     }
-    .track-dot {
+
+    .toggle-knob {
       position: absolute;
-      top: 50%;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 2px solid #FFFFFF;
-      transform: translate(-50%, -50%);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
-      z-index: 3;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
     }
 
-    .unpop-card {
-      background: var(--unpop-bg);
-      border: 1.5px solid var(--accent-unpop);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .unpop-kicker {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent-unpop);
-    }
-    .unpop-title {
-      font-size: 1.02rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .unpop-desc {
-      font-size: 0.84rem;
-      color: var(--text-muted);
+    .toggle-switch.on .toggle-knob {
+      transform: translateX(20px);
     }
 
-    .votes-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .vote-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 12px;
-      background: var(--bg);
-      border-radius: var(--radius-sm);
-      font-size: 0.88rem;
-    }
-    .vote-item-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-weight: 600;
-    }
-    .vote-score {
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-    }
-
-    /* =========================================================================
-       MODALES Y TOAST
-       ========================================================================= */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(24, 24, 27, 0.45);
-      backdrop-filter: blur(2px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 100;
-    }
-    .modal-bg.open { display: flex; }
-
-    .modal {
-      width: 100%;
-      max-width: 400px;
-      background: var(--surface);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
-    }
-    .modal h3 { margin: 0 0 10px; font-size: 1.15rem; font-weight: 800; }
-    .modal p { margin: 0 0 14px; font-size: 0.9rem; color: var(--text-muted); }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 16px;
-    }
-
+    /* Toast flotante */
     .toast {
       position: fixed;
       bottom: 22px;
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--text);
+      transform: translateX(-50%) translateY(18px);
+      background: #111827;
       color: #FFFFFF;
       padding: 10px 16px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 200;
+      z-index: 60;
       white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
-<body>
-  <div class="app">
+<body class="min-h-[100dvh] flex justify-center">
+  <div class="w-full max-w-md min-h-[100dvh] px-4 pt-4 pb-8 flex flex-col">
 
     <!-- =====================================================================
          1. PANTALLA DE INICIO
          ===================================================================== -->
-    <section id="screen-home" class="screen active">
-      <header class="hero">
-        <h1>¿Dónde Pones la Raya?</h1>
-        <p>Desliza en secreto. Revela. Debate.</p>
+    <section id="screen-home" class="screen active flex-col flex-1">
+      <header class="text-center pt-7 pb-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-gray-200 text-xs font-semibold text-gray-500 mb-3">
+          <span>360 situaciones</span>
+          <span>·</span>
+          <span>2 a 10 jugadores</span>
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-gray-900">¿Dónde Pones la Raya?</h1>
+        <p class="text-sm text-gray-500 mt-2">Desliza en secreto. Revela. Debate.</p>
       </header>
 
-      <div class="mode-list">
-        <button id="btn-mode-host" class="mode-btn featured" type="button">
+      <!-- Banner de reconexión rápida si había una sala activa -->
+      <div id="home-resume-box" class="hidden mb-4 p-3.5 rounded-2xl bg-white border border-gray-200 flex items-center justify-between gap-3 shadow-sm">
+        <div class="min-w-0">
+          <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Sala anterior</p>
+          <p class="text-sm font-bold text-gray-900 truncate">Volver a la sala <span id="home-resume-code">----</span></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-resume-room" type="button" class="px-3.5 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold">Entrar</button>
+          <button id="btn-dismiss-resume" type="button" class="p-2 rounded-xl text-gray-400 hover:bg-gray-100 text-xs font-bold" aria-label="Descartar">✕</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <button id="btn-go-host" type="button" class="w-full text-left p-4 rounded-2xl bg-gray-900 text-white border border-gray-900 flex items-center justify-between gap-3 active:scale-[0.99] transition">
           <div>
-            <span class="mode-name">Crear sala (Varios móviles)</span>
-            <span class="mode-sub">Genera un código de 4 letras y votad todos a la vez</span>
+            <span class="block text-base font-bold">Crear sala (Varios móviles)</span>
+            <span class="block text-xs text-gray-300 mt-0.5">Online en 4G/5G y Wi-Fi · Votad todos a la vez</span>
           </div>
-          <span class="mode-arrow">→</span>
+          <span class="text-lg opacity-80">→</span>
         </button>
 
-        <button id="btn-mode-join" class="mode-btn" type="button">
+        <button id="btn-go-join" type="button" class="w-full text-left p-4 rounded-2xl bg-white text-gray-900 border border-gray-200 hover:border-gray-400 flex items-center justify-between gap-3 active:scale-[0.99] transition">
           <div>
-            <span class="mode-name">Unirse a sala (Varios móviles)</span>
-            <span class="mode-sub">Introduce el código de 4 letras desde tu teléfono</span>
+            <span class="block text-base font-bold">Unirse a sala (Varios móviles)</span>
+            <span class="block text-xs text-gray-500 mt-0.5">Introduce el código de 4 letras desde tu móvil</span>
           </div>
-          <span class="mode-arrow">→</span>
+          <span class="text-lg text-gray-400">→</span>
         </button>
 
-        <button id="btn-mode-single" class="mode-btn" type="button">
+        <button id="btn-go-single" type="button" class="w-full text-left p-4 rounded-2xl bg-white text-gray-900 border border-gray-200 hover:border-gray-400 flex items-center justify-between gap-3 active:scale-[0.99] transition">
           <div>
-            <span class="mode-name">1 Solo Móvil</span>
-            <span class="mode-sub">Pasando el teléfono por turnos (2–10 jugadores, sin conexión)</span>
+            <span class="block text-base font-bold">1 Solo Móvil</span>
+            <span class="block text-xs text-gray-500 mt-0.5">Pasando el teléfono por turnos · Sin internet</span>
           </div>
-          <span class="mode-arrow">→</span>
+          <span class="text-lg text-gray-400">→</span>
         </button>
       </div>
 
-      <div class="card" style="margin-top:20px; text-align:center; padding:14px;">
-        <span style="font-size:0.82rem; color:var(--text-muted);">
-          <strong>360 situaciones</strong> de Pasado, Actualidad y Futuro
-        </span>
-      </div>
-
-      <div class="footer-stack">
-        <div class="footer-links" style="justify-content:center;">
-          <button id="btn-open-how" class="btn-ghost" type="button">¿Cómo se juega?</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         2. CONFIGURACIÓN 1 SOLO MÓVIL
-         ===================================================================== -->
-    <section id="screen-single-setup" class="screen">
-      <div class="topbar">
-        <button id="btn-back-from-single" class="btn-ghost" type="button">← Inicio</button>
-        <span class="topbar-title">1 Solo Móvil</span>
-        <span style="width:60px;"></span>
-      </div>
-
-      <div class="card">
-        <div class="section-head">
-          <span>Jugadores (2–10)</span>
-          <span id="single-player-count">3 jugadores</span>
-        </div>
-        <div id="single-players-list" class="players-list"></div>
-        <button id="btn-add-player" class="btn-add" type="button">+ Añadir jugador</button>
-      </div>
-
-      <div class="card">
-        <div class="section-head">
-          <span>Categoría</span>
-          <span id="single-rem-label">360 disponibles</span>
-        </div>
-        <div class="deck-grid" id="single-deck-grid">
-          <button type="button" class="deck-btn selected" data-cat="ALL">
-            <span class="deck-btn-title"><span class="cat-dot" style="background:var(--accent-all)"></span> Aleatorio</span>
-            <span class="deck-btn-count" data-count="ALL">360</span>
-          </button>
-          <button type="button" class="deck-btn" data-cat="P">
-            <span class="deck-btn-title"><span class="cat-dot" style="background:var(--accent-past)"></span> Pasado</span>
-            <span class="deck-btn-count" data-count="P">120</span>
-          </button>
-          <button type="button" class="deck-btn" data-cat="A">
-            <span class="deck-btn-title"><span class="cat-dot" style="background:var(--accent-present)"></span> Actualidad</span>
-            <span class="deck-btn-count" data-count="A">120</span>
-          </button>
-          <button type="button" class="deck-btn" data-cat="F">
-            <span class="deck-btn-title"><span class="cat-dot" style="background:var(--accent-future)"></span> Futuro</span>
-            <span class="deck-btn-count" data-count="F">120</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="footer-stack">
-        <button id="btn-start-single" class="btn-primary" type="button">Empezar partida</button>
-        <div class="footer-links" style="justify-content:center;">
-          <button id="btn-reset-seen-single" class="btn-ghost" type="button">Reiniciar historial de vistas</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         3. PRIVACIDAD (1 SOLO MÓVIL)
-         ===================================================================== -->
-    <section id="screen-pass" class="screen">
-      <div class="topbar">
-        <span class="topbar-title">1 Solo Móvil</span>
-        <div style="display:flex; gap:6px;">
-          <button id="btn-open-quick-pass" class="icon-btn" type="button" title="Cambiar categoría">⚙️</button>
-          <button id="btn-exit-pass" class="icon-btn" type="button" title="Volver">✕</button>
-        </div>
-      </div>
-
-      <div class="card-elevated">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
-          <span id="pass-era-badge" class="era-badge era-A">Actualidad</span>
-          <button id="btn-skip-card" class="btn-ghost" type="button" style="padding:4px 8px; font-size:0.8rem;">↻ Cambiar tema</button>
-        </div>
-        <p id="pass-topic" class="topic-text"></p>
-        <div class="extremes-row">
-          <span id="pass-left"></span>
-          <span style="color:var(--text-light);">↔</span>
-          <span id="pass-right"></span>
-        </div>
-      </div>
-
-      <div id="pass-pills" class="pills"></div>
-
-      <div class="card pass-box">
-        <div id="pass-avatar" class="avatar-lg">J</div>
-        <p class="pass-label">Pasa el móvil a</p>
-        <h2 id="pass-name" class="pass-name">Jugador 1</h2>
-        <button id="btn-go-vote" class="btn-primary" type="button" style="margin-top:6px;">
-          Soy Jugador 1, votar
+      <div class="mt-auto pt-6 flex justify-center">
+        <button id="btn-open-how" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition">
+          ¿Cómo se juega?
         </button>
       </div>
     </section>
 
     <!-- =====================================================================
-         4. VOTO SECRETO (1 SOLO MÓVIL)
+         2. CREAR SALA (ONLINE FIREBASE)
          ===================================================================== -->
-    <section id="screen-single-vote" class="screen">
-      <div class="topbar">
-        <span class="topbar-title">Voto secreto</span>
-        <span id="svote-era-badge" class="era-badge era-A">Actualidad</span>
+    <section id="screen-host-setup" class="screen flex-col flex-1">
+      <div class="flex items-center justify-between mb-4">
+        <button id="btn-back-host" type="button" class="px-2.5 py-2 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100">← Inicio</button>
+        <span class="text-sm font-bold text-gray-900">Crear sala online</span>
+        <span class="w-16"></span>
       </div>
 
-      <div style="text-align:center;">
-        <div class="player-pill-banner">
-          <span id="svote-dot" class="dot"></span>
-          <span id="svote-player-name">Jugador 1</span>
-        </div>
+      <div class="p-4 rounded-2xl bg-white border border-gray-200 mb-3">
+        <label for="host-name-input" class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Tu nombre</label>
+        <input id="host-name-input" type="text" maxlength="18" placeholder="Ej. Marta" class="w-full px-3.5 py-3 rounded-xl bg-gray-50 border border-gray-200 text-base font-semibold text-gray-900 focus:outline-none focus:border-gray-900 focus:bg-white" />
       </div>
 
-      <div class="card-elevated">
-        <p id="svote-topic" class="topic-text" style="margin-bottom:0; font-size:1.15rem;"></p>
+      <div class="p-4 rounded-2xl bg-white border border-gray-200 mb-3">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Categoría</span>
+          <span id="host-cat-count" class="text-xs font-semibold text-gray-400">360 situaciones</span>
+        </div>
+        <div id="host-cat-grid" class="grid grid-cols-2 gap-2"></div>
       </div>
 
-      <div class="card" style="margin:auto 0; padding:22px 18px;">
-        <div class="slider-val-box">
-          <div id="svote-num" class="slider-num">50</div>
-          <div class="slider-hint">Desliza para marcar tu postura</div>
+      <div class="p-4 rounded-2xl bg-white border border-gray-200 mb-3 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-bold text-gray-900">Opinión impopular</p>
+          <p class="text-xs text-gray-500">Destaca automáticamente a quien más se desmarca</p>
         </div>
-        <div class="range-wrap">
-          <input id="svote-slider" class="spectrum-range" type="range" min="0" max="100" value="50" />
-        </div>
-        <div class="slider-ends">
-          <div class="slider-end">
-            <small>0</small>
-            <span id="svote-left"></span>
-          </div>
-          <div class="slider-end right">
-            <small>100</small>
-            <span id="svote-right"></span>
-          </div>
-        </div>
+        <button id="toggle-host-impopular" type="button" class="toggle-switch on" role="switch" aria-checked="true">
+          <span class="toggle-knob"></span>
+        </button>
       </div>
 
-      <div class="footer-stack">
-        <button id="btn-confirm-single-vote" class="btn-primary" type="button">Confirmar voto</button>
+      <div id="host-error-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium mb-3 leading-relaxed"></div>
+
+      <div class="mt-auto pt-2">
+        <button id="btn-create-room" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gray-900 text-white text-base font-semibold active:scale-[0.99] transition disabled:opacity-50">
+          Crear sala y obtener código
+        </button>
       </div>
     </section>
 
     <!-- =====================================================================
-         5. CREAR SALA (ANFITRIÓN)
+         3. UNIRSE A SALA (ONLINE FIREBASE)
          ===================================================================== -->
-    <section id="screen-host-setup" class="screen">
-      <div class="topbar">
-        <button id="btn-back-from-host" class="btn-ghost" type="button">← Inicio</button>
-        <span class="topbar-title">Crear sala</span>
-        <span style="width:60px;"></span>
+    <section id="screen-join" class="screen flex-col flex-1">
+      <div class="flex items-center justify-between mb-4">
+        <button id="btn-back-join" type="button" class="px-2.5 py-2 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100">← Inicio</button>
+        <span class="text-sm font-bold text-gray-900">Unirse a sala</span>
+        <span class="w-16"></span>
       </div>
 
-      <div class="card-elevated">
-        <div class="field">
-          <label for="host-name">Tu nombre</label>
-          <input id="host-name" class="input" type="text" maxlength="18" placeholder="Ej. Marta" />
+      <div class="p-4 rounded-2xl bg-white border border-gray-200 mb-3 space-y-4">
+        <div>
+          <label for="join-name-input" class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Tu nombre</label>
+          <input id="join-name-input" type="text" maxlength="18" placeholder="Ej. Álex" class="w-full px-3.5 py-3 rounded-xl bg-gray-50 border border-gray-200 text-base font-semibold text-gray-900 focus:outline-none focus:border-gray-900 focus:bg-white" />
         </div>
-      </div>
-
-      <div class="card">
-        <div class="section-head">
-          <span>Categoría inicial</span>
-          <span id="host-rem-label">360 disponibles</span>
-        </div>
-        <div class="deck-grid" id="host-deck-grid">
-          <button type="button" class="deck-btn selected" data-cat="ALL">
-            <span class="deck-btn-title"><span class="cat-dot" style="background:var(--accent-all)"></span> Aleatorio</span>
-            <span class="deck-btn-count" data-count="ALL">360</span>
-          </button>
-          <button type="button" class="deck-btn" data-cat="P">
-            <span class="deck-btn-title"><span class="cat-dot" style="background:var(--accent-past)"></span> Pasado</span>
-            <span class="deck-btn-count" data-count="P">120</span>
-          </button>
-          <button type="button" class="deck-btn" data-cat="A">
-            <span class="deck-btn-title"><span class="cat-dot" style="background:var(--accent-present)"></span> Actualidad</span>
-            <span class="deck-btn-count" data-count="A">120</span>
-          </button>
-          <button type="button" class="deck-btn" data-cat="F">
-            <span class="deck-btn-title"><span class="cat-dot" style="background:var(--accent-future)"></span> Futuro</span>
-            <span class="deck-btn-count" data-count="F">120</span>
-          </button>
+        <div>
+          <label for="join-code-input" class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Código de 4 letras</label>
+          <input id="join-code-input" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" class="w-full px-3.5 py-3 rounded-xl bg-gray-50 border border-gray-200 text-2xl font-extrabold tracking-[0.3em] text-center uppercase text-gray-900 focus:outline-none focus:border-gray-900 focus:bg-white" />
         </div>
       </div>
 
-      <div id="host-status-note" class="wait-box hidden" style="margin-bottom:12px;"></div>
+      <div id="join-error-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium mb-3 leading-relaxed"></div>
 
-      <div class="footer-stack">
-        <button id="btn-create-room" class="btn-primary" type="button">Generar código de sala</button>
-        <div class="footer-links" style="justify-content:center;">
-          <button id="btn-reset-seen-host" class="btn-ghost" type="button">Reiniciar historial de vistas</button>
-        </div>
+      <div class="mt-auto pt-2">
+        <button id="btn-join-room" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gray-900 text-white text-base font-semibold active:scale-[0.99] transition disabled:opacity-50">
+          Entrar en la sala
+        </button>
       </div>
     </section>
 
     <!-- =====================================================================
-         6. UNIRSE A SALA (INVITADO)
+         4. LOBBY ONLINE
          ===================================================================== -->
-    <section id="screen-join" class="screen">
-      <div class="topbar">
-        <button id="btn-back-from-join" class="btn-ghost" type="button">← Inicio</button>
-        <span class="topbar-title">Unirse a sala</span>
-        <span style="width:60px;"></span>
-      </div>
-
-      <div class="card-elevated">
-        <div class="field">
-          <label for="join-name">Tu nombre</label>
-          <input id="join-name" class="input" type="text" maxlength="18" placeholder="Ej. Álex" />
+    <section id="screen-lobby" class="screen flex-col flex-1">
+      <div class="flex items-center justify-between mb-3">
+        <button id="btn-leave-lobby" type="button" class="px-2.5 py-2 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100">← Salir</button>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-gray-200 text-xs font-semibold text-gray-600">
+          <span class="conn-dot w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span class="conn-label">Conectado</span>
         </div>
-        <div class="field">
-          <label for="join-code">Código de 4 letras</label>
-          <input id="join-code" class="input input-code" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" />
-        </div>
+        <button id="btn-lobby-settings" type="button" class="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-sm hover:bg-gray-50" title="Ajustes de sala">⚙️</button>
       </div>
 
-      <div id="join-status-note" class="wait-box hidden" style="margin-bottom:12px;"></div>
-
-      <div class="footer-stack">
-        <button id="btn-join-room" class="btn-primary" type="button">Entrar en la sala</button>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         7. LOBBY MULTIDISPOSITIVO
-         ===================================================================== -->
-    <section id="screen-lobby" class="screen">
-      <div class="topbar">
-        <button id="btn-leave-lobby" class="btn-ghost" type="button">← Salir</button>
-        <span id="lobby-role-label" class="topbar-title">Sala</span>
-        <button id="btn-open-quick-lobby" class="icon-btn" type="button" title="Categoría">⚙️</button>
-      </div>
-
-      <div id="lobby-reconnect" class="alert-bar hidden">
-        <span>Conexión interrumpida</span>
-        <button id="btn-reconnect-lobby" type="button">Reconectar</button>
-      </div>
-
-      <div class="card-elevated">
-        <div class="code-box">
-          <div class="code-box-label">Código de sala</div>
-          <div id="lobby-code" class="code-box-val">----</div>
-        </div>
-        <div id="lobby-share" class="share-grid">
-          <button id="btn-copy-code" class="btn-share" type="button">📋 Copiar código</button>
-          <button id="btn-copy-link" class="btn-share" type="button">🔗 Copiar enlace</button>
-          <button id="btn-share-wa" class="btn-share wa" type="button">💬 Compartir por WhatsApp</button>
+      <div class="p-5 rounded-2xl bg-white border border-gray-200 mb-3 text-center">
+        <p class="text-xs font-bold uppercase tracking-widest text-gray-400">Código de sala</p>
+        <div id="lobby-code-display" class="text-4xl font-extrabold tracking-[0.25em] pl-[0.25em] text-gray-900 my-2">----</div>
+        <div class="grid grid-cols-2 gap-2 mt-4">
+          <button id="btn-copy-code" type="button" class="py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-800 hover:bg-gray-100">📋 Copiar código</button>
+          <button id="btn-copy-link" type="button" class="py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-800 hover:bg-gray-100">🔗 Copiar enlace</button>
+          <button id="btn-share-wa" type="button" class="col-span-2 py-2.5 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">💬 Compartir por WhatsApp</button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="section-head">
-          <span>Jugadores conectados</span>
-          <span id="lobby-count">1 / 10</span>
+      <div class="p-4 rounded-2xl bg-white border border-gray-200 mb-3">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Jugadores en sala</span>
+          <span id="lobby-players-count" class="text-xs font-semibold text-gray-400">0 / 10</span>
         </div>
-        <div id="lobby-chips" class="chips"></div>
+        <div id="lobby-players-chips" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <div class="footer-stack">
-        <button id="btn-start-multi" class="btn-primary hidden" type="button">Empezar partida</button>
-        <div id="lobby-guest-wait" class="wait-box hidden">
+      <div class="mt-auto pt-2 flex flex-col gap-2">
+        <button id="btn-start-online" type="button" class="hidden w-full py-3.5 px-4 rounded-2xl bg-gray-900 text-white text-base font-semibold active:scale-[0.99] transition disabled:opacity-45">
+          Empezar partida
+        </button>
+        <div id="lobby-guest-msg" class="hidden p-3.5 rounded-2xl bg-gray-100 text-center text-xs font-semibold text-gray-500">
           Esperando a que el anfitrión inicie la partida...
         </div>
+        <button id="btn-take-control-lobby" type="button" class="hidden mx-auto px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-gray-700">
+          Tomar control de la sala
+        </button>
       </div>
     </section>
 
     <!-- =====================================================================
-         8. VOTO SIMULTÁNEO (VARIOS MÓVILES)
+         5. VOTACIÓN SIMULTÁNEA (ONLINE FIREBASE)
          ===================================================================== -->
-    <section id="screen-multi-vote" class="screen">
-      <div class="topbar">
-        <button id="btn-leave-mvote" class="btn-ghost" type="button">← Salir</button>
-        <span class="topbar-title">Sala <span id="mvote-code">----</span></span>
-        <span id="mvote-era-badge" class="era-badge era-A">Actualidad</span>
-      </div>
-
-      <div id="mvote-reconnect" class="alert-bar hidden">
-        <span>Reconectando con la sala...</span>
-        <button id="btn-reconnect-mvote" type="button">Reintentar</button>
-      </div>
-
-      <div class="card-elevated">
-        <p id="mvote-topic" class="topic-text" style="margin-bottom:0; font-size:1.15rem;"></p>
-      </div>
-
-      <div class="card" style="padding:20px 18px;">
-        <div class="slider-val-box">
-          <div id="mvote-num" class="slider-num">50</div>
-          <div id="mvote-hint" class="slider-hint">Desliza en secreto y fija tu voto</div>
+    <section id="screen-online-vote" class="screen flex-col flex-1">
+      <div class="flex items-center justify-between mb-3">
+        <button id="btn-leave-ovote" type="button" class="px-2.5 py-2 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100">← Salir</button>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-gray-200 text-xs font-semibold text-gray-600">
+          <span class="conn-dot w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Sala <strong id="ovote-room-code">----</strong></span>
         </div>
-        <div class="range-wrap">
-          <input id="mvote-slider" class="spectrum-range" type="range" min="0" max="100" value="50" />
+        <span id="ovote-era-badge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-blue-50 text-blue-700">Actualidad</span>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-white border border-gray-200 mb-3 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span id="ovote-round-label" class="text-xs font-bold uppercase tracking-wider text-gray-400">Ronda 1</span>
+          <button id="btn-skip-online" type="button" class="hidden text-xs font-semibold text-gray-500 hover:text-gray-900 px-2 py-1 rounded-lg hover:bg-gray-100">↻ Cambiar carta</button>
         </div>
-        <div class="slider-ends">
-          <div class="slider-end">
-            <small>0</small>
-            <span id="mvote-left"></span>
+        <p id="ovote-topic" class="text-lg font-bold text-gray-900 leading-snug"></p>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-white border border-gray-200 mb-3">
+        <div class="text-center mb-3">
+          <div id="ovote-value" class="text-4xl font-extrabold tabular-nums text-gray-900">50</div>
+          <p id="ovote-hint" class="text-xs text-gray-500 mt-1">Desliza en secreto y confirma tu postura</p>
+        </div>
+        <div class="slider-zone py-4">
+          <input id="ovote-slider" type="range" min="0" max="100" value="50" class="spectrum-slider" />
+        </div>
+        <div class="flex justify-between gap-4 mt-2">
+          <div class="flex-1 text-left">
+            <span class="block text-[11px] font-semibold text-gray-400">0</span>
+            <span id="ovote-left" class="text-xs font-bold text-gray-800 leading-tight block"></span>
           </div>
-          <div class="slider-end right">
-            <small>100</small>
-            <span id="mvote-right"></span>
+          <div class="flex-1 text-right">
+            <span class="block text-[11px] font-semibold text-gray-400">100</span>
+            <span id="ovote-right" class="text-xs font-bold text-gray-800 leading-tight block"></span>
           </div>
         </div>
-        <button id="btn-send-mvote" class="btn-primary" type="button" style="margin-top:16px;">
-          Fijar mi voto
+        <button id="btn-submit-ovote" type="button" class="w-full mt-5 py-3.5 px-4 rounded-2xl bg-gray-900 text-white text-sm font-semibold active:scale-[0.99] transition">
+          Confirmar mi voto
         </button>
       </div>
 
-      <div class="card" style="padding:14px;">
-        <div class="section-head" style="margin-bottom:8px;">
-          <span>Estado de la ronda</span>
-          <span id="mvote-ready-text">0 de 0 listos</span>
+      <div class="p-3.5 rounded-2xl bg-white border border-gray-200 mb-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Votos recibidos</span>
+          <span id="ovote-progress" class="text-xs font-semibold text-gray-400">0 / 0</span>
         </div>
-        <div id="mvote-chips" class="chips"></div>
+        <div id="ovote-players-chips" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <div id="mvote-host-footer" class="footer-stack hidden">
-        <button id="btn-reveal-now" class="btn-secondary" type="button">Revelar ya</button>
+      <div class="mt-auto pt-1 flex flex-col gap-2">
+        <button id="btn-reveal-online" type="button" class="hidden w-full py-3 px-4 rounded-2xl bg-white border border-gray-300 text-gray-900 text-sm font-semibold hover:bg-gray-50">
+          Revelar resultados ya
+        </button>
+        <button id="btn-take-control-vote" type="button" class="hidden mx-auto px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-gray-700">
+          Tomar control de la sala
+        </button>
       </div>
     </section>
 
     <!-- =====================================================================
-         9. REVELACIÓN Y DEBATE (COMÚN A AMBOS MODOS)
+         6. CONFIGURACIÓN 1 SOLO MÓVIL (OFFLINE)
          ===================================================================== -->
-    <section id="screen-reveal" class="screen">
-      <div class="topbar">
-        <button id="btn-exit-reveal" class="btn-ghost" type="button">← Inicio</button>
-        <span class="topbar-title">Resultados</span>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <span id="reveal-era-badge" class="era-badge era-A">Actualidad</span>
-          <button id="btn-open-quick-reveal" class="icon-btn" type="button" title="Cambiar categoría">⚙️</button>
-        </div>
+    <section id="screen-single-setup" class="screen flex-col flex-1">
+      <div class="flex items-center justify-between mb-4">
+        <button id="btn-back-single" type="button" class="px-2.5 py-2 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100">← Inicio</button>
+        <span class="text-sm font-bold text-gray-900">1 Solo Móvil</span>
+        <span class="w-16"></span>
       </div>
 
-      <div class="card-elevated">
-        <p id="reveal-topic" class="topic-text" style="font-size:1.12rem; margin-bottom:10px;"></p>
-        <div class="spectrum-wrap">
-          <div id="reveal-stage" class="markers-stage"></div>
-          <div id="reveal-track" class="reveal-track"></div>
-          <div class="slider-ends" style="margin-top:10px;">
-            <div class="slider-end" style="font-size:0.78rem;"><span id="reveal-left"></span></div>
-            <div class="slider-end right" style="font-size:0.78rem;"><span id="reveal-right"></span></div>
+      <div class="p-4 rounded-2xl bg-white border border-gray-200 mb-3">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Jugadores (2–10)</span>
+          <span id="single-players-count" class="text-xs font-semibold text-gray-400">3 jugadores</span>
+        </div>
+        <div id="single-players-list" class="flex flex-col gap-2 mb-2.5"></div>
+        <button id="btn-add-single-player" type="button" class="w-full py-2.5 rounded-xl border border-dashed border-gray-300 text-xs font-semibold text-gray-500 hover:border-gray-900 hover:text-gray-900 transition">
+          + Añadir jugador
+        </button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-white border border-gray-200 mb-3">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Categoría</span>
+          <span id="single-cat-count" class="text-xs font-semibold text-gray-400">360 disponibles</span>
+        </div>
+        <div id="single-cat-grid" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-white border border-gray-200 mb-3 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-bold text-gray-900">Opinión impopular</p>
+          <p class="text-xs text-gray-500">Destaca a quien más se aleje de la media</p>
+        </div>
+        <button id="toggle-single-impopular" type="button" class="toggle-switch on" role="switch" aria-checked="true">
+          <span class="toggle-knob"></span>
+        </button>
+      </div>
+
+      <div class="mt-auto pt-2 flex flex-col gap-2">
+        <button id="btn-start-single" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gray-900 text-white text-base font-semibold active:scale-[0.99] transition">
+          Empezar partida
+        </button>
+        <button id="btn-reset-history" type="button" class="mx-auto px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-gray-700">
+          Reiniciar historial de situaciones
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         7. PANTALLA DE PRIVACIDAD (1 SOLO MÓVIL)
+         ===================================================================== -->
+    <section id="screen-single-pass" class="screen flex-col flex-1">
+      <div class="flex items-center justify-between mb-4">
+        <button id="btn-exit-pass" type="button" class="px-2.5 py-2 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100">← Ajustes</button>
+        <span id="spass-round-label" class="text-sm font-bold text-gray-900">Ronda 1</span>
+        <button id="btn-pass-settings" type="button" class="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-sm">⚙️</button>
+      </div>
+
+      <div id="spass-pills" class="flex justify-center gap-1.5 mb-6"></div>
+
+      <div class="p-7 rounded-2xl bg-white border border-gray-200 shadow-sm text-center my-auto flex flex-col items-center">
+        <div id="spass-avatar" class="w-14 h-14 rounded-full text-white text-xl font-extrabold flex items-center justify-center mb-3">J</div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Pasa el móvil a</p>
+        <h2 id="spass-name" class="text-2xl font-extrabold text-gray-900 mt-1 mb-5">Jugador 1</h2>
+        <button id="btn-open-svote" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gray-900 text-white text-sm font-semibold active:scale-[0.99] transition">
+          Ver situación y votar
+        </button>
+        <button id="btn-skip-single" type="button" class="mt-3 text-xs font-semibold text-gray-400 hover:text-gray-700 px-3 py-1.5 rounded-lg">
+          ↻ Cambiar de situación
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         8. VOTO SECRETO (1 SOLO MÓVIL)
+         ===================================================================== -->
+    <section id="screen-single-vote" class="screen flex-col flex-1">
+      <div class="flex items-center justify-between mb-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-gray-200 text-xs font-bold text-gray-800">
+          <span id="svote-dot" class="w-2.5 h-2.5 rounded-full"></span>
+          <span id="svote-player-name">Jugador 1</span>
+        </div>
+        <span id="svote-era-badge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-blue-50 text-blue-700">Actualidad</span>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-white border border-gray-200 shadow-sm mb-4">
+        <p id="svote-topic" class="text-lg font-bold text-gray-900 leading-snug"></p>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-white border border-gray-200 my-auto">
+        <div class="text-center mb-3">
+          <div id="svote-value" class="text-4xl font-extrabold tabular-nums text-gray-900">50</div>
+          <p class="text-xs text-gray-500 mt-1">Desliza para marcar tu postura en secreto</p>
+        </div>
+        <div class="slider-zone py-4">
+          <input id="svote-slider" type="range" min="0" max="100" value="50" class="spectrum-slider" />
+        </div>
+        <div class="flex justify-between gap-4 mt-2">
+          <div class="flex-1 text-left">
+            <span class="block text-[11px] font-semibold text-gray-400">0</span>
+            <span id="svote-left" class="text-xs font-bold text-gray-800 leading-tight block"></span>
+          </div>
+          <div class="flex-1 text-right">
+            <span class="block text-[11px] font-semibold text-gray-400">100</span>
+            <span id="svote-right" class="text-xs font-bold text-gray-800 leading-tight block"></span>
           </div>
         </div>
       </div>
 
-      <div id="unpop-card" class="unpop-card">
-        <span id="unpop-kicker" class="unpop-kicker">Opinión impopular</span>
-        <span id="unpop-title" class="unpop-title"></span>
-        <span id="unpop-desc" class="unpop-desc"></span>
+      <div class="mt-auto pt-4">
+        <button id="btn-confirm-svote" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gray-900 text-white text-base font-semibold active:scale-[0.99] transition">
+          Confirmar voto
+        </button>
       </div>
+    </section>
 
-      <div class="card" style="padding:14px;">
-        <div class="section-head" style="margin-bottom:8px;">
-          <span>Todos los votos</span>
-          <span id="reveal-mean-label">Media: 50</span>
+    <!-- =====================================================================
+         9. REVELACIÓN Y DEBATE (COMÚN A ONLINE Y 1 SOLO MÓVIL)
+         ===================================================================== -->
+    <section id="screen-reveal" class="screen flex-col flex-1">
+      <div class="flex items-center justify-between mb-3">
+        <button id="btn-exit-reveal" type="button" class="px-2.5 py-2 rounded-xl text-sm font-semibold text-gray-500 hover:bg-gray-100">← Inicio</button>
+        <span id="reveal-round-label" class="text-sm font-bold text-gray-900">Resultados</span>
+        <div class="flex items-center gap-1.5">
+          <span id="reveal-era-badge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-blue-50 text-blue-700">Actualidad</span>
+          <button id="btn-reveal-settings" type="button" class="w-8 h-8 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-xs">⚙️</button>
         </div>
-        <div id="reveal-list" class="votes-list"></div>
       </div>
 
-      <div class="footer-stack">
-        <button id="btn-next-round" class="btn-primary" type="button">Siguiente ronda →</button>
-        <button id="btn-reveal-cat" class="btn-secondary" type="button">Cambiar categoría</button>
-        <div id="reveal-guest-wait" class="wait-box hidden">
+      <!-- Tarjeta del espectro -->
+      <div class="p-5 rounded-2xl bg-white border border-gray-200 shadow-sm mb-3">
+        <p id="reveal-topic" class="text-base font-bold text-gray-900 leading-snug mb-5"></p>
+
+        <!-- Zona de marcadores con escalonado anti-solapamiento -->
+        <div class="px-1">
+          <div id="reveal-stage" class="relative w-full mb-1.5"></div>
+          <div id="reveal-track" class="relative h-2.5 rounded-full bg-gray-200"></div>
+          <div class="flex justify-between gap-4 mt-2.5">
+            <span id="reveal-left" class="flex-1 text-left text-xs font-bold text-gray-600 leading-tight"></span>
+            <span id="reveal-right" class="flex-1 text-right text-xs font-bold text-gray-600 leading-tight"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta de Opinión Impopular -->
+      <div id="unpop-card" class="p-4 rounded-2xl bg-rose-50 border border-rose-200 mb-3">
+        <span id="unpop-kicker" class="block text-[11px] font-extrabold uppercase tracking-wider text-rose-600">Opinión impopular</span>
+        <p id="unpop-title" class="text-base font-extrabold text-gray-900 mt-0.5"></p>
+        <p id="unpop-desc" class="text-xs text-gray-600 mt-1"></p>
+      </div>
+
+      <!-- Lista ordenada de votos -->
+      <div class="p-4 rounded-2xl bg-white border border-gray-200 mb-3">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Posiciones</span>
+          <span id="reveal-mean-text" class="text-xs font-semibold text-gray-500">Media: 50</span>
+        </div>
+        <div id="reveal-votes-list" class="flex flex-col gap-1.5"></div>
+      </div>
+
+      <div class="mt-auto pt-2 flex flex-col gap-2">
+        <button id="btn-next-round" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gray-900 text-white text-base font-semibold active:scale-[0.99] transition">
+          Siguiente ronda →
+        </button>
+        <button id="btn-back-to-lobby" type="button" class="hidden w-full py-3 px-4 rounded-2xl bg-white border border-gray-300 text-gray-900 text-sm font-semibold hover:bg-gray-50">
+          Volver a la sala
+        </button>
+        <div id="reveal-guest-wait" class="hidden p-3.5 rounded-2xl bg-gray-100 text-center text-xs font-semibold text-gray-500">
           Esperando a que el anfitrión lance la siguiente ronda...
         </div>
+        <button id="btn-take-control-reveal" type="button" class="hidden mx-auto px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-gray-700">
+          Tomar control de la sala
+        </button>
       </div>
     </section>
 
   </div>
 
-  <!-- MODAL: CÓMO SE JUEGA -->
-  <div id="modal-how" class="modal-bg">
-    <div class="modal">
-      <h3>¿Cómo se juega?</h3>
-      <p><strong>1.</strong> Sale una situación de Pasado, Actualidad o Futuro con dos extremos opuestos.</p>
-      <p><strong>2.</strong> Cada jugador desliza en secreto su postura de 0 a 100 (pasando el móvil o cada uno en el suyo).</p>
-      <p><strong>3.</strong> Se revelan todos los puntos a la vez y se destaca la <strong>Opinión impopular</strong> para arrancar el debate.</p>
-      <button id="btn-close-how" class="btn-primary" type="button">¡Entendido!</button>
+  <!-- =======================================================================
+       MODALES (SIN alert NI confirm)
+       ======================================================================= -->
+  <!-- Modal: Cómo se juega -->
+  <div id="modal-how" class="hidden fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+      <h3 class="text-lg font-extrabold text-gray-900 mb-3">¿Cómo se juega?</h3>
+      <div class="space-y-2.5 text-sm text-gray-600 mb-5">
+        <p><strong class="text-gray-900">1.</strong> Sale una situación de Pasado, Actualidad o Futuro con dos extremos opuestos.</p>
+        <p><strong class="text-gray-900">2.</strong> Cada persona desliza su marcador en secreto entre 0 y 100.</p>
+        <p><strong class="text-gray-900">3.</strong> Se revelan todas las posturas sobre la misma línea y se señala la <strong class="text-gray-900">Opinión impopular</strong> para abrir el debate.</p>
+      </div>
+      <button id="btn-close-how" type="button" class="w-full py-3 rounded-xl bg-gray-900 text-white text-sm font-semibold">Entendido</button>
     </div>
   </div>
 
-  <!-- MODAL: CAMBIAR CATEGORÍA RÁPIDO -->
-  <div id="modal-quick" class="modal-bg">
-    <div class="modal">
-      <h3>Cambiar categoría</h3>
-      <p>Se aplicará a las siguientes rondas.</p>
-      <div class="deck-grid" id="quick-deck-grid">
-        <button type="button" class="deck-btn" data-cat="ALL">
-          <span class="deck-btn-title"><span class="cat-dot" style="background:var(--accent-all)"></span> Aleatorio</span>
-          <span class="deck-btn-count" data-count="ALL">360</span>
-        </button>
-        <button type="button" class="deck-btn" data-cat="P">
-          <span class="deck-btn-title"><span class="cat-dot" style="background:var(--accent-past)"></span> Pasado</span>
-          <span class="deck-btn-count" data-count="P">120</span>
-        </button>
-        <button type="button" class="deck-btn" data-cat="A">
-          <span class="deck-btn-title"><span class="cat-dot" style="background:var(--accent-present)"></span> Actualidad</span>
-          <span class="deck-btn-count" data-count="A">120</span>
-        </button>
-        <button type="button" class="deck-btn" data-cat="F">
-          <span class="deck-btn-title"><span class="cat-dot" style="background:var(--accent-future)"></span> Futuro</span>
-          <span class="deck-btn-count" data-count="F">120</span>
+  <!-- Modal: Ajustes rápidos de categoría y opinión impopular -->
+  <div id="modal-settings" class="hidden fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+      <h3 class="text-lg font-extrabold text-gray-900 mb-1">Ajustes de partida</h3>
+      <p class="text-xs text-gray-500 mb-4">Se aplicarán a partir de la siguiente carta.</p>
+
+      <div id="modal-cat-grid" class="grid grid-cols-2 gap-2 mb-4"></div>
+
+      <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-3 mb-5">
+        <div>
+          <p class="text-sm font-bold text-gray-900">Opinión impopular</p>
+          <p class="text-xs text-gray-500">Mostrar tarjeta destacada</p>
+        </div>
+        <button id="toggle-modal-impopular" type="button" class="toggle-switch on" role="switch" aria-checked="true">
+          <span class="toggle-knob"></span>
         </button>
       </div>
-      <div class="modal-actions">
-        <button id="btn-close-quick" class="btn-primary" type="button">Listo</button>
-      </div>
+
+      <button id="btn-close-settings" type="button" class="w-full py-3 rounded-xl bg-gray-900 text-white text-sm font-semibold">Guardar y cerrar</button>
     </div>
   </div>
 
-  <!-- MODAL: REINICIAR HISTORIAL -->
-  <div id="modal-reset" class="modal-bg">
-    <div class="modal">
-      <h3>¿Reiniciar historial?</h3>
-      <p>Volverán a estar disponibles las 360 situaciones desde cero.</p>
-      <div class="modal-actions">
-        <button id="btn-cancel-reset" class="btn-secondary" type="button">Cancelar</button>
-        <button id="btn-confirm-reset" class="btn-primary" type="button">Reiniciar</button>
+  <!-- Modal: Confirmar reinicio de historial -->
+  <div id="modal-reset" class="hidden fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+      <h3 class="text-lg font-extrabold text-gray-900 mb-2">¿Reiniciar historial?</h3>
+      <p class="text-sm text-gray-500 mb-5">Volverán a estar disponibles las 360 situaciones desde cero en este móvil.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-cancel-reset" type="button" class="py-2.5 rounded-xl bg-gray-100 text-gray-800 text-sm font-semibold">Cancelar</button>
+        <button id="btn-confirm-reset" type="button" class="py-2.5 rounded-xl bg-gray-900 text-white text-sm font-semibold">Reiniciar</button>
       </div>
     </div>
   </div>
 
+  <!-- Toast de notificaciones -->
   <div id="toast" class="toast"></div>
 
   <script>
-    /* =========================================================================
-       MAZO COMPLETO DE 360 SITUACIONES (TEMPLATE LITERAL SIN COMILLAS FRÁGILES)
-       Formato: C|TEMA|IZQUIERDA|DERECHA
-       ========================================================================= */
+    // =========================================================
+    // CONFIGURACIÓN DE FIREBASE (REALTIME DATABASE)
+    // =========================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAUN3HTYNTFLiX0eKm1qeh7_JdiDBFu5AM",
+      authDomain: "donde-pones-la-raya.firebaseapp.com",
+      databaseURL: "https://donde-pones-la-raya-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "donde-pones-la-raya",
+      storageBucket: "donde-pones-la-raya.firebasestorage.app",
+      messagingSenderId: "9140603148",
+      appId: "1:9140603148:web:dfd7134ab9c927e70ea129",
+      measurementId: "G-B56BK2RSR1"
+    };
+
+    // =========================================================
+    // BANCO COMPLETO DE 360 SITUACIONES (EXACTAS)
+    // =========================================================
     const RAW_CARDS = `
 P|Llamar al teléfono fijo de un amigo y que conteste su padre|Terror puro|Escuela de vida
 P|Ir al videoclub un viernes por la noche a elegir película|Magia irrepetible|Pérdida de tiempo
@@ -1392,7 +644,7 @@ P|Quedar a una hora exacta sin móvil para avisar si llegabas tarde|Respeto real
 P|Los pantalones de tiro ultrabajo de los años 2000|Que vuelvan ya|Delito estético
 P|Jugar en la calle hasta que te llamaban a gritos desde la ventana|Infancia de oro|Lo idealizamos demasiado
 P|Las enciclopedias de 20 tomos ocupando todo el salón|Prestigio cultural|Trastos inútiles
-P|Bajar una canción durante horas en eMule o Ares y que fuera un archivo falso|Recuerdo entrañable|Trauma juvenil
+P|Bajar una canción durante horas en eMule/Ares y que fuera un archivo falso|Recuerdo entrañable|Trauma juvenil
 P|El ruido del módem de 56k al conectarse a Internet|Sinfonía retro|Tortura sonora
 P|La televisión cuando solo había 5 o 6 canales para elegir|Unía a la gente|Qué aburrimiento
 P|Escribir cartas a mano y mandarlas por correo postal|Romántico total|Lento e impráctico
@@ -1415,7 +667,7 @@ P|Llevar un Discman que saltaba la canción al mínimo bache|Estilo insuperable|
 P|La comida de los comedores escolares de antes|Enseñaba a comer de todo|Trauma culinario
 P|Los relojes Casio con calculadora incorporada|Elegancia geek|Antimorbo total
 P|Las revistas juveniles con tests de personalidad y pósters|Biblia generacional|Basura entrañable
-P|La idea de que «cualquier tiempo pasado fue mejor»|Totalmente cierto|Puro filtro nostálgico
+P|La idea de que cualquier tiempo pasado fue mejor|Totalmente cierto|Puro filtro nostálgico
 P|Soplar el cartucho de la consola para que funcionara|Ciencia infalible|Ritual absurdo
 P|Los cibercafés para jugar en red con amigos|Templo sagrado|Olor a sudor y cables
 P|Volar en avión antes de las aerolíneas low-cost|Lujo y glamour|Solo para ricos
@@ -1425,7 +677,7 @@ P|Grabar películas de la tele en VHS pausando los anuncios|Habilidad maestra|Tr
 P|El reguetón antiguo (2004-2010)|Clásico cultural|Envejeció fatal
 P|Las cabinas telefónicas en cada esquina|Salvavidas urbano|Nido de gérmenes
 P|Coleccionar cromos y tazos en el patio del colegio|Economía pura|Ludopatía infantil
-P|Los libros de «Elige tu propia aventura»|Genialidad absoluta|Hacía trampa dejando el dedo
+P|Los libros de Elige tu propia aventura|Genialidad absoluta|Hacía trampa dejando el dedo
 P|Salir de fiesta sin que nadie grabara vídeos con el móvil|Libertad total|Misma locura, menos pruebas
 P|Los pantalones pirata y las camisetas superpuestas|Comodidad suprema|Crimen visual
 P|Consultar las Páginas Amarillas para buscar un profesional|Orden y paz|Prehistoria total
@@ -1446,13 +698,13 @@ P|Vivir sin notificaciones constantes en el bolsillo|Paz mental envidiable|Desco
 P|Cambiar la cinta del walkman dándole la vuelta con un bolígrafo Bic|Ingeniería pura|Desesperación total
 P|Leer el teletexto para ver la programación, el tiempo o los resultados de fútbol|El primer Internet|Imposible de entender
 P|Las fundas de ganchillo encima de la televisión o del rollo de papel higiénico|Arte de abuela|Terror decorativo
-P|Escribir SMS abreviando palabras como «xq», «tb» y «k tl» para no pasarte de 160 caracteres|Poesía moderna|Destruyó nuestra ortografía
+P|Escribir SMS abreviando palabras como xq, tb y k tl para no pasarte de 160 caracteres|Poesía moderna|Destruyó nuestra ortografía
 P|Los salones recreativos con máquinas de monedas de 25 pesetas o 1 euro|El paraíso social|Agujero negro de paga
 P|Cuidar un Tamagotchi como si fuera un ser vivo real|Responsabilidad sana|Ansiedad pixelada
 P|Las fotos de comunión o boda con filtros difuminados y poses mirando al infinito|Obras de museo|Para esconderlas bajo llave
 P|Usar el diccionario en papel y buscar palabra por palabra en orden alfabético|Aprendías de verdad|Eternidad absurda
 P|Los pantalones campana que barrían todos los charcos de la calle|Estilo supremo|Asquerosos con lluvia
-P|Las llamadas perdidas de dos tonos para avisar «ya llegué a casa»|Ahorro brillante|Tacañería extrema
+P|Las llamadas perdidas de dos tonos para avisar ya llegué a casa|Ahorro brillante|Tacañería extrema
 P|Los veranos con canciones de baile coreografiado tipo Aserejé o La Macarena|Alegría colectiva|Tortura repetitiva
 P|Ir a revelar fotos y llevarte el sobre lleno de sorpresas una semana después|Emoción única|Mitad borrosas, dinero tirado
 P|Los ordenadores beige enormes con pantalla de tubo que pesaban 20 kilos|Indestructibles|Horribles y lentísimos
@@ -1499,7 +751,7 @@ P|Los teléfonos fijos con cable en espiral que se enredaba siempre|Enredarlo da
 P|Escuchar un disco entero de principio a fin sin saltarte ninguna canción|Respeto al artista|Con tres buenas bastaba
 P|Las zapaterías donde te medían el pie con calma y te sacaban diez cajas|Servicio de lujo|Qué pereza
 P|El fenómeno de los clubes de fans con revistas y cartas físicas|Pasión sana|Igual de intenso que hoy
-P|Usar el «Tipp-Ex» líquido con pincel que tardaba media hora en secarse|Olor adictivo|Dejaba pegotes horribles
+P|Usar el Tipp-Ex líquido con pincel que tardaba media hora en secarse|Olor adictivo|Dejaba pegotes horribles
 P|Los veranos viendo la vuelta ciclista por la tarde con las persianas bajadas|Pura paz|El concepto de aburrimiento
 P|Esperar horas en la cola de una tienda física para comprar entradas de concierto|Parte de la experiencia|Masoquismo puro
 P|Los álbumes de fotos familiares gigantes que había que enseñar a cada visita|Tradición entrañable|Compromiso incómodo
@@ -1512,7 +764,7 @@ A|Ver series o vídeos a velocidad 1.5x o 2x|Eficiencia inteligente|Sacrilegio c
 A|Las aplicaciones de citas (Tinder, Bumble, Hinge)|Herramienta genial|Supermercado emocional
 A|Ver vídeos en el transporte público sin auriculares|Me da igual si es bajito|Multa inmediata
 A|El brunch de domingo a precio de mariscada|Planazo moderno|Desayuno caro con postureo
-A|Dejar un mensaje en «visto» y responder dos días después|Límite sano|Mala educación
+A|Dejar un mensaje en visto y responder dos días después|Límite sano|Mala educación
 A|Pedir comida a domicilio viviendo a dos calles del restaurante|Comodidad merecida|Pereza extrema
 A|Los grupos de WhatsApp de vecinos o padres del colegio|Información útil|El infierno en la Tierra
 A|Cancelar un plan a última hora porque te da pereza salir|Autocuidado necesario|Traición imperdonable
@@ -1521,7 +773,7 @@ A|Comprar casi todo online en vez de ir a tiendas físicas|Ahorro de vida|Matand
 A|Hacer videollamadas caminando por la calle con el altavoz puesto|Normalísimo hoy|Cero vergüenza
 A|El boom del pádel y los clubes de running|Vida sana y social|Secta moderna
 A|Usar IA para redactar mensajes personales o excusas|Recurso brillante|Falsedad robótica
-A|Las bodas «solo adultos» (sin niños)|Derecho de los novios|Decisión fría
+A|Las bodas solo adultos (sin niños)|Derecho de los novios|Decisión fría
 A|Llevar el móvil siempre en silencio y sin vibración|Supervivencia mental|Imposible localizarte
 A|Los restaurantes donde la carta solo existe en código QR|Higiénico y cómodo|Dadme un papel, por favor
 A|Viajar a un destino solo para sacarte la foto famosa de Instagram|Cada uno disfruta como quiere|Tristísimo
@@ -1534,7 +786,7 @@ A|Los menús degustación de 15 platos diminutos|Experiencia artística|Salgo co
 A|Tener 14.000 correos sin leer en la bandeja de entrada|No pasa nada|Psicopatía leve
 A|Grabar un concierto entero con el móvil en alto|Quieren guardarlo|Arruinan la vista a todos
 A|Llevar decenas de tatuajes pequeños y sueltos por el cuerpo|Quedan genial|Parece una libreta escolar
-A|Desactivar el «doble check azul» y la última hora de conexión|Privacidad básica|Algo ocultas
+A|Desactivar el doble check azul y la última hora de conexión|Privacidad básica|Algo ocultas
 A|La semana laboral de cuatro días|Urgente ya|Inviable en muchos sectores
 A|El café de especialidad a 4 euros con leche de avena|Placer diario|Timo moderno
 A|Mirar reseñas de Google antes de entrar a cualquier bar|Imprescindible|Mata la espontaneidad
@@ -1543,7 +795,7 @@ A|Los reality shows y programas de salseo|Placer culpable TOP|Destruyen neuronas
 A|Tratar a una mascota exactamente como a un hijo humano|Amor incondicional|Se nos está yendo de las manos
 A|Comprar ropa de segunda mano en apps como Vinted|Sostenible y listo|Me da reparo
 A|Ver películas dobladas frente a versión original con subtítulos|Doblaje siempre|VOSE o nada
-A|Hacer «ghosting» después de una o dos citas|Se sobreentiende|Cobardía absoluta
+A|Hacer ghosting después de una o dos citas|Se sobreentiende|Cobardía absoluta
 A|Los patinetes eléctricos por el centro de la ciudad|Movilidad inteligente|Peligro público
 A|Ir al gimnasio a las 6 de la mañana|Disciplina admirable|Locura innecesaria
 A|Pagar absolutamente todo con el móvil o el reloj|Cero problemas|Dependencia peligrosa
@@ -1563,7 +815,7 @@ A|Echarse la siesta todos los días|Derecho constitucional|Me despierta de mal h
 A|Las cajas de autopago en los supermercados|Rápido y sin charlas|Me hacen trabajar gratis
 A|Gastar más dinero en restaurantes que en el hotel al viajar|Prioridad absoluta|Con un bocadillo me vale
 A|Controlar tu sueño y estrés con un reloj inteligente cada día|Útil para cuidarse|Obsesión innecesaria
-A|Responder a una llamada con un WhatsApp de «¿Qué pasa?» sin descolgar|Mi modus operandi|Coge el teléfono, cobarde
+A|Responder a una llamada con un WhatsApp de ¿Qué pasa? sin descolgar|Mi modus operandi|Coge el teléfono, cobarde
 A|Poner el móvil boca abajo sobre la mesa cuando estás con alguien|Señal de respeto|Algo raro ocultas
 A|Las bodas modernas con neones, fotomatón 360 y coreografías ensayadas|Superdivertidas|Todas son idénticas
 A|Usar la freidora de aire (Airfryer) para absolutamente cualquier receta|Invento del siglo|Es un horno pequeño y ya
@@ -1575,8 +827,8 @@ A|Ponerte música con auriculares mientras haces la compra en el súper|Mi momen
 A|Los restaurantes donde tienes que reservar con dos meses de antelación|Si es bueno, merece la pena|Ni aunque cocine un ángel
 A|Hacer videollamadas de trabajo con la cámara siempre apagada|Derecho humano|Falta de profesionalidad
 A|Los menús de cafetería con nombres en inglés innecesarios (bowl, iced latte, cookie)|Suena moderno|Postureo ridículo
-A|Celebrar el «gender reveal» (revelación de sexo del bebé) con humo y fuegos|Ilusión bonita|Exageración absoluta
-A|Leer libros en Kindle o e-book en vez de en papel|Mil veces más cómodo|Le falta el alma y el olor
+A|Celebrar el gender reveal (revelación de sexo del bebé) con humo y fuegos|Ilusión bonita|Exageración absoluta
+A|Leer libros en Kindle/e-book en vez de en papel|Mil veces más cómodo|Le falta el alma y el olor
 A|Bloquear a tu ex en todas las redes sociales nada más romper|Salud mental|Inmadurez
 A|Dividir la cuenta de una cena al céntimo con Bizum según lo que comió cada uno|Justo y transparente|Rata nivel experto
 A|Llevar una botella térmica gigante de un litro a todas partes|Hidratación top|Parece una pesa de gimnasio
@@ -1586,11 +838,11 @@ A|Los vuelos nocturnos a las 5 de la mañana por ahorrarte 40 euros|Chollo intel
 A|Subir fotos de tus hijos menores a cuentas públicas de redes sociales|Orgullo de padres|Peligro y falta de privacidad
 A|Llevar el perro a restaurantes, centros comerciales y cafeterías|Me encanta verlos|No deberían entrar en todas partes
 A|Regalar dinero por Bizum en cumpleaños en lugar de pensar un regalo físico|Práctico, aciertas seguro|Frío y sin esfuerzo
-A|Los vídeos de «unboxing» o gente limpiando su casa en TikTok|Relajación hipnótica|Pérdida total de tiempo
-A|Hacer «trabajo desde cualquier lugar» viajando como nómada digital|Vida soñada|Ni trabajas bien ni descansas
+A|Los vídeos de unboxing o gente limpiando su casa en TikTok|Relajación hipnótica|Pérdida total de tiempo
+A|Hacer trabajo desde cualquier lugar viajando como nómada digital|Vida soñada|Ni trabajas bien ni descansas
 A|Usar ChatGPT o IA como psicólogo o consejero personal|Ayuda sorprendentemente bien|Peligroso y solitario
 A|Dejar propina en sitios de autoservicio donde te lo sugieren en la pantalla|Si atienden bien, sí|Chantaje importado
-A|Las despedidas de soltero o soltera de fin de semana entero en otra ciudad con disfraces|Risas aseguradas|Gasto y tortura
+A|Las despedidas de soltero/a de fin de semana entero en otra ciudad con disfraces|Risas aseguradas|Gasto y tortura
 A|Comer de táper en la oficina todos los días frente a comer de menú fuera|Ahorro y salud|Un poco triste
 A|Los grupos de amigos que nunca se ponen de acuerdo para quedar en el chat|Normal, todos estamos liados|Falta de ganas real
 A|Pagar por que te limpien la casa una vez a la semana si puedes permitírtelo|La mejor inversión|Prefiero hacerlo yo
@@ -1605,24 +857,24 @@ A|Hacer listas en Spotify para cada estado de ánimo específico|Arte moderno|De
 A|Pedir cita por app para absolutamente todo (médico, peluquería, banco)|Bendición absoluta|Te excluye si no sabes usarla
 A|Cambiar de móvil cada dos años aunque el antiguo siga funcionando bien|Me gusta estar al día|Consumismo absurdo
 A|Salir a cenar o ir al cine completamente solo|Lujo de libertad|Me daría cosa
-A|Contestar correos del trabajo fuera de horario «solo por quitármelo de encima»|Me da paz mental|Normaliza la explotación
+A|Contestar correos del trabajo fuera de horario solo por quitármelo de encima|Me da paz mental|Normaliza la explotación
 A|Las canciones actuales de dos minutos diseñadas para viralizarse en 15 segundos|Directas al grano|Música desechable
 A|El auge de los bares de cerveza artesanal con 20 tipos de IPA|Cultura cervecera|Dame una caña normal
 A|Usar filtros de belleza en casi todas las fotos que subes a redes|Autoestima ligera|Distorsión peligrosa
-A|Las escapadas a cabañas perdidas con jacuzzi para «desconectar»|Planazo de 10|Carísimo para aburrirse
+A|Las escapadas a cabañas perdidas con jacuzzi para desconectar|Planazo de 10|Carísimo para aburrirse
 A|Dormir con el móvil cargando al lado de la almohada|Imprescindible como alarma|Vicio malsano
 A|Los pisos minúsculos reformados estilo nórdico a precio de mansión|Monísimos y prácticos|Estafa inmobiliaria
 A|Ir de festival de música de tres días durmiendo en tienda de campaña|Experiencia obligatoria|Ni pagándome voy ya
 A|Publicar tus entrenamientos de Strava cada vez que sales a correr|Motiva al grupo|Presumir innecesariamente
-A|Los documentales de «true crime» antes de irte a dormir|Enganchan muchísimo|Pesadillas aseguradas
+A|Los documentales de true crime antes de irte a dormir|Enganchan muchísimo|Pesadillas aseguradas
 A|Devolver ropa comprada online después de usarla una noche con la etiqueta escondida|Picaresca comprensible|Caradura total
 A|Poner luces LED de colores en la habitación o detrás del televisor|Ambiente increíble|Parece una discoteca cutre
 A|Escribir mensajes largos de diez párrafos en WhatsApp en vez de llamar|Así ordenas tus ideas|Mándame un resumen
-A|Los hoteles «todo incluido» con pulsera sin salir del resort en una semana|Descanso absoluto|Eso no es viajar
+A|Los hoteles todo incluido con pulsera sin salir del resort en una semana|Descanso absoluto|Eso no es viajar
 A|Comer hamburguesas smash gigantes imposibles de morder sin mancharte|Delicia brutal|Moda incómoda
-A|Guardar cientos de recetas y rutinas en «Guardados» de Instagram sin hacer jamás ninguna|Optimismo sano|Autoengaño diario
+A|Guardar cientos de recetas y rutinas en Guardados de Instagram sin hacer jamás ninguna|Optimismo sano|Autoengaño diario
 A|Discutir con desconocidos en los comentarios de redes sociales|Desahogo entretenido|Pérdida total de neuronas
-A|El «tardeo» (salir de copas a las 17:00 y estar en casa a medianoche)|El mejor invento adulto|Le quita la magia a la noche
+A|El tardeo (salir de copas a las 17:00 y estar en casa a medianoche)|El mejor invento adulto|Le quita la magia a la noche
 F|Tener una pareja sentimental que sea una inteligencia artificial|El futuro del amor|Distopía tristísima
 F|Implantarte un chip cerebral para aprender idiomas al instante|Me apunto el primero|Ni loco me abren la cabeza
 F|Sustituir a todos los conductores por coches 100% autónomos|Carreteras más seguras|Qué miedo soltar el volante
@@ -1662,7 +914,7 @@ F|Que los actores e influencers famosos sean 100% personajes virtuales|Nunca env
 F|Viajar al pasado una hora solo como observador invisible|Mejor que cualquier libro|Demasiado tentador
 F|Que tu casa inteligente decida sola la temperatura, la luz y la compra|Comodidad suprema|No me fío de mi nevera
 F|Compartir tus recuerdos como si fueran vídeos en redes sociales|Conexión brutal|Invasión mental total
-F|Exigir un «carnet de ciudadanía digital» para poder usar Internet|Frenaría el odio|Censura peligrosa
+F|Exigir un carnet de ciudadanía digital para poder usar Internet|Frenaría el odio|Censura peligrosa
 F|Robots cuidadores atendiendo residencias de mayores|Ayuda imprescindible|Triste y frío
 F|Controlar el clima artificialmente para que no llueva en vacaciones|Por fin buen tiempo|Desastre ecológico seguro
 F|Que toda la educación escolar sea online desde casa|Flexible y seguro|Los niños necesitan patio
@@ -1681,18 +933,18 @@ F|Vivir conciertos y partidos en realidad virtual desde el sofá|Primera fila ba
 F|Una pastilla segura que te permita comer lo que quieras sin engordar|Invento del siglo|Seguro que tiene trampa
 F|Que las noticias las redacten y presenten únicamente inteligencias artificiales|Menos sesgo humano|Fácil de manipular
 F|Vivir en ciudades subterráneas para evitar el calor extremo|Adaptación inteligente|Depresión sin sol
-F|Hablar cinco minutos con tu «yo» de hace 15 años|Le arreglaría la vida|Miedo a cambiar mi presente
+F|Hablar cinco minutos con tu yo de hace 15 años|Le arreglaría la vida|Miedo a cambiar mi presente
 F|Que desaparezca la jubilación porque vivamos y trabajemos hasta los 90|Mantenerse activo|Ni en broma, quiero descansar
 F|Alquilar un cuerpo robot a distancia para hacer turismo en otro país desde el sofá|Viajar sin jet lag|No se siente real
 F|Imprimir tu propia comida en casa con una impresora 3D alimentaria|Práctico y sin fregar|Plástico comestible
 F|Un traductor simultáneo en el oído que elimine para siempre la necesidad de estudiar idiomas|Uniría al mundo|Mataría la riqueza cultural
 F|Coches voladores circulando sobre tu barrio todos los días|Ciencia ficción cumplida|Ruido y accidentes cayendo del cielo
-F|Un sistema de «puntuación ciudadana» que premie el civismo con descuentos|Todo iría más limpio|Dictadura distópica
+F|Un sistema de puntuación ciudadana que premie el civismo con descuentos|Todo iría más limpio|Dictadura distópica
 F|Resucitar especies extintas como mamuts o dinosaurios en parques reales|Maravilla científica|¿No habéis visto las películas?
 F|Que las bodas y funerales se celebren en mundos virtuales con invitados de todo el planeta|Inclusivo y barato|Frialdad absoluta
 F|Lentes de contacto inteligentes que graban todo lo que ves automáticamente|Memoria perfecta|Pesadilla de vigilancia
 F|Sustituir a los árbitros humanos del deporte 100% por inteligencia artificial|Adiós polémicas|El error es parte de la gracia
-F|Tener derecho legal a «reiniciar tu identidad digital» de cero cada diez años|Segunda oportunidad sana|Caos de fraudes
+F|Tener derecho legal a reiniciar tu identidad digital de cero cada diez años|Segunda oportunidad sana|Caos de fraudes
 F|Que los tatuajes sean pantallas flexibles que puedes cambiar o apagar cuando quieras|Genialidad estética|Pierde todo el sentido
 F|Viajes en tren submarino cruzando el Atlántico en un día|Alucinante|Claustrofobia extrema
 F|Una app que te avise con 95% de precisión si tu pareja actual acabará rompiendo contigo|Ahorra años perdidos|Profecía autocumplida
@@ -1733,11 +985,11 @@ F|Supermercados sin pasillos donde entras, dices tu menú y un brazo robótico t
 F|Un filtro mental en gafas AR que pixele en tiempo real a la gente que te cae mal|Paz visual inmediata|Nivel Black Mirror extremo
 F|Que el dinero físico sea una pieza de coleccionista que solo se vea en museos|Evolución natural|Perdemos libertad básica
 F|Elegir la personalidad y el tono de humor de todos tus electrodomésticos|Divertidísimo|No quiero que mi tostadora haga chistes
-F|Tener un «gemelo digital» médico para probar medicamentos en él antes que en tu cuerpo|Avance brutal|Un poco inquietante
+F|Tener un gemelo digital médico para probar medicamentos en él antes que en tu cuerpo|Avance brutal|Un poco inquietante
 F|Que la semana tenga tres días de fin de semana obligatorios por ley|Felicidad mundial|Me aburriría el domingo
 F|Poder recibir una notificación real cuando alguien está hablando de ti en ese momento|Curiosidad máxima|Paranoia garantizada
 F|Que los humanos nazcan en úteros artificiales para evitar riesgos en el embarazo|Seguridad médica|Rompe un vínculo natural
-F|Vacaciones de «desconexión tecnológica total» en zonas donde esté prohibido llevar pantalla|El nuevo lujo|No aguanto ni dos días
+F|Vacaciones de desconexión tecnológica total en zonas donde esté prohibido llevar pantalla|El nuevo lujo|No aguanto ni dos días
 F|Que los robots tengan derechos legales si desarrollan conciencia propia|Ética elemental|Son máquinas, punto
 F|Un armario que lava, plancha y dobla la ropa automáticamente en diez minutos|Pago lo que cueste|Seguro que se rompe al mes
 F|Que puedas probar durante una semana cómo sería vivir la vida de otra profesión|Experiencia brutal|Volver a lo tuyo dolería
@@ -1745,87 +997,91 @@ F|Ver el estreno de una película directamente proyectada en tu cerebro sin pant
 F|Volver a valorar más el cara a cara y lo analógico por puro hartazgo digital|Va a pasar seguro|Nunca soltaremos las pantallas
 `;
 
-    /* =========================================================================
-       PARSEO SEGURO DEL MAZO Y CONSTANTES
-       ========================================================================= */
+    // =========================================================
+    // PARSEO DEL MAZO Y CONSTANTES DE DISEÑO
+    // =========================================================
     const CARDS = RAW_CARDS.trim().split("\n").map((line) => {
       const parts = line.split("|");
       return {
-        era: parts[0],
+        type: parts[0],
         topic: parts[1],
         left: parts[2],
         right: parts[3]
       };
     });
 
-    const ERA_NAMES = { P: "Pasado", A: "Actualidad", F: "Futuro" };
-    const COLORS = [
-      "#4F46E5", "#E11D48", "#0D9488", "#D97706", "#7C3AED",
-      "#0284C7", "#EA580C", "#DB2777", "#16A34A", "#334155"
+    const CATEGORIES = [
+      { id: "aleatorio", label: "Aleatorio", type: null, dot: "#111827" },
+      { id: "pasado", label: "Pasado", type: "P", dot: "#D97706" },
+      { id: "actualidad", label: "Actualidad", type: "A", dot: "#2563EB" },
+      { id: "futuro", label: "Futuro", type: "F", dot: "#7C3AED" }
     ];
 
-    const ROOM_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ"; // Sin O, I, L, 0, 1
-    const PEER_PREFIX = "dplr-";
-    const PEER_URLS = [
-      "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
-      "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
+    const ERA_STYLES = {
+      P: { label: "Pasado", cls: "bg-amber-50 text-amber-700" },
+      A: { label: "Actualidad", cls: "bg-blue-50 text-blue-700" },
+      F: { label: "Futuro", cls: "bg-violet-50 text-violet-700" }
+    };
+
+    // 10 colores bien diferenciados para marcadores de jugadores
+    const PLAYER_COLORS = [
+      "#2563EB", "#E11D48", "#059669", "#D97706", "#7C3AED",
+      "#0891B2", "#EA580C", "#DB2777", "#4F46E5", "#374151"
     ];
-    const PEER_CONFIG = {
-      config: {
-        iceServers: [
-          { urls: "stun:stun.l.google.com:19302" },
-          { urls: "stun:stun1.l.google.com:19302" }
-        ]
-      }
+
+    // Caracteres fáciles de leer (sin O, 0, I, 1)
+    const ROOM_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+    const LS_KEYS = {
+      PLAYER_ID: "dplr_fb_player_id",
+      PLAYER_NAME: "dplr_fb_player_name",
+      ACTIVE_ROOM: "dplr_fb_active_room",
+      SINGLE_PLAYERS: "dplr_fb_single_players",
+      SINGLE_USED: "dplr_fb_single_used",
+      SINGLE_CAT: "dplr_fb_single_cat",
+      SINGLE_IMPOPULAR: "dplr_fb_single_impopular"
     };
 
-    const STORE = {
-      PLAYERS: "dplr_v2_players",
-      SEEN: "dplr_v2_seen",
-      CAT: "dplr_v2_cat",
-      NAME: "dplr_v2_name"
-    };
-
-    /* =========================================================================
-       ESTADO GLOBAL ÚNICO
-       ========================================================================= */
-    const app = {
-      mode: "single", // "single" | "host" | "guest"
-      players: ["Jugador 1", "Jugador 2", "Jugador 3"],
-      category: "ALL",
-      seen: new Set(),
-      cardIndex: 0,
-      turnOrder: [],
-      turnPos: 0,
-      turnOffset: 0,
-      votes: [] // [{ name, color, value }]
-    };
-
-    const net = {
-      peerReady: false,
-      peerLoading: null,
-      peer: null,
+    // =========================================================
+    // ESTADO GLOBAL DE LA APP
+    // =========================================================
+    const state = {
+      mode: "single", // "single" | "online"
+      // Identidad persistente del dispositivo
+      playerId: "",
+      playerName: "",
+      // Estado Firebase
+      fbDb: null,
+      fbReady: false,
+      fbConnected: false,
       roomCode: "",
-      myId: "",
-      myName: "",
-      phase: "lobby", // "lobby" | "voting" | "reveal"
-      players: [], // [{ id, name, color }]
-      conns: new Map(), // peerId -> DataConnection (host)
-      secretVotes: new Map(), // playerId -> number (host)
-      votedIds: [],
-      myVoteLocked: false,
-      hostConn: null, // (guest)
-      pingTimer: null,
-      wakeLock: null
+      roomRef: null,
+      roomData: null,
+      lastOnlineRound: 0,
+      lastOnlineCard: -1,
+      // Ajustes creación sala online
+      hostCategory: "aleatorio",
+      hostImpopular: true,
+      // Estado modo 1 solo móvil
+      singlePlayers: ["Jugador 1", "Jugador 2", "Jugador 3"],
+      singleCategory: "aleatorio",
+      singleImpopular: true,
+      singleUsed: {},
+      singleRound: 0,
+      singleCardIndex: 0,
+      singleTurnOrder: [],
+      singleTurnPos: 0,
+      singleTurnOffset: 0,
+      singleVotes: []
     };
 
-    /* =========================================================================
-       UTILIDADES SEGURAS (STORAGE, CLIPBOARD, WAKE LOCK, PEERJS DINÁMICO)
-       ========================================================================= */
+    // =========================================================
+    // UTILIDADES GENERALES
+    // =========================================================
     const $ = (id) => document.getElementById(id);
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
       }[m]));
     }
@@ -1833,11 +1089,10 @@ F|Volver a valorar más el cara a cara y lo analógico por puro hartazgo digital
     let toastTimer = null;
     function showToast(msg) {
       const el = $("toast");
-      if (!el) return;
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
     }
 
     function showScreen(id) {
@@ -1847,46 +1102,19 @@ F|Volver a valorar más el cara a cara y lo analógico por puro hartazgo digital
       try { window.scrollTo(0, 0); } catch (e) {}
     }
 
-    function loadStorage() {
-      try {
-        const p = JSON.parse(localStorage.getItem(STORE.PLAYERS));
-        if (Array.isArray(p) && p.length >= 2 && p.length <= 10) {
-          app.players = p.map((n, i) => (typeof n === "string" && n.trim() ? n.trim() : `Jugador ${i + 1}`));
-        }
-      } catch (e) {}
-      try {
-        const s = JSON.parse(localStorage.getItem(STORE.SEEN));
-        if (Array.isArray(s)) {
-          app.seen = new Set(s.filter((i) => Number.isInteger(i) && i >= 0 && i < CARDS.length));
-        }
-      } catch (e) {}
-      try {
-        const c = localStorage.getItem(STORE.CAT);
-        if (["ALL", "P", "A", "F"].includes(c)) app.category = c;
-      } catch (e) {}
-      try {
-        const savedName = localStorage.getItem(STORE.NAME);
-        if (savedName) {
-          $("host-name").value = savedName;
-          $("join-name").value = savedName;
-        }
-      } catch (e) {}
+    function generateId() {
+      return "p_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
     }
 
-    function savePlayers() {
-      try { localStorage.setItem(STORE.PLAYERS, JSON.stringify(app.players)); } catch (e) {}
-    }
-    function saveSeen() {
-      try { localStorage.setItem(STORE.SEEN, JSON.stringify([...app.seen])); } catch (e) {}
-    }
-    function saveCategory() {
-      try { localStorage.setItem(STORE.CAT, app.category); } catch (e) {}
-    }
-    function saveMyName(name) {
-      try { localStorage.setItem(STORE.NAME, name); } catch (e) {}
+    function generateRoomCode() {
+      let code = "";
+      for (let i = 0; i < 4; i++) {
+        code += ROOM_CHARS[Math.floor(Math.random() * ROOM_CHARS.length)];
+      }
+      return code;
     }
 
-    function copyText(text, msg) {
+    function copyText(text, successMsg) {
       try {
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -1896,155 +1124,599 @@ F|Volver a valorar más el cara a cara y lo analógico por puro hartazgo digital
         ta.select();
         document.execCommand("copy");
         document.body.removeChild(ta);
-        showToast(msg);
-        return;
-      } catch (e) {}
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => showToast("No se pudo copiar"));
-        }
+        showToast(successMsg);
       } catch (e) {
         showToast("No se pudo copiar");
       }
     }
 
-    async function acquireWakeLock() {
+    function applyEraBadge(el, cardType) {
+      const info = ERA_STYLES[cardType] || ERA_STYLES.A;
+      el.textContent = info.label;
+      el.className = `px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${info.cls}`;
+    }
+
+    // =========================================================
+    // PERSISTENCIA LOCAL (localStorage)
+    // =========================================================
+    function loadLocalState() {
       try {
-        if ("wakeLock" in navigator && !net.wakeLock) {
-          net.wakeLock = await navigator.wakeLock.request("screen");
-          net.wakeLock.addEventListener("release", () => { net.wakeLock = null; });
+        let pid = localStorage.getItem(LS_KEYS.PLAYER_ID);
+        if (!pid) {
+          pid = generateId();
+          localStorage.setItem(LS_KEYS.PLAYER_ID, pid);
+        }
+        state.playerId = pid;
+
+        const pname = localStorage.getItem(LS_KEYS.PLAYER_NAME) || "";
+        state.playerName = pname;
+        $("host-name-input").value = pname;
+        $("join-name-input").value = pname;
+
+        const sp = JSON.parse(localStorage.getItem(LS_KEYS.SINGLE_PLAYERS));
+        if (Array.isArray(sp) && sp.length >= 2 && sp.length <= 10) {
+          state.singlePlayers = sp.map((n, i) => (typeof n === "string" && n.trim() ? n.trim() : `Jugador ${i + 1}`));
+        }
+
+        const su = JSON.parse(localStorage.getItem(LS_KEYS.SINGLE_USED));
+        if (su && typeof su === "object") {
+          state.singleUsed = su;
+        }
+
+        const sc = localStorage.getItem(LS_KEYS.SINGLE_CAT);
+        if (CATEGORIES.some((c) => c.id === sc)) {
+          state.singleCategory = sc;
+        }
+
+        const si = localStorage.getItem(LS_KEYS.SINGLE_IMPOPULAR);
+        if (si !== null) {
+          state.singleImpopular = si === "true";
         }
       } catch (e) {}
     }
 
-    function releaseWakeLock() {
+    function savePlayerName(name) {
+      state.playerName = name;
+      $("host-name-input").value = name;
+      $("join-name-input").value = name;
+      try { localStorage.setItem(LS_KEYS.PLAYER_NAME, name); } catch (e) {}
+    }
+
+    function saveActiveRoom(code) {
       try {
-        if (net.wakeLock) {
-          net.wakeLock.release();
-          net.wakeLock = null;
-        }
+        if (code) localStorage.setItem(LS_KEYS.ACTIVE_ROOM, code);
+        else localStorage.removeItem(LS_KEYS.ACTIVE_ROOM);
       } catch (e) {}
     }
 
-    function loadPeerJS() {
-      if (typeof window.Peer !== "undefined") {
-        net.peerReady = true;
-        return Promise.resolve();
-      }
-      if (net.peerLoading) return net.peerLoading;
-
-      net.peerLoading = new Promise((resolve, reject) => {
-        let idx = 0;
-        function tryNext() {
-          if (idx >= PEER_URLS.length) {
-            net.peerLoading = null;
-            reject(new Error("No se pudo cargar PeerJS"));
-            return;
-          }
-          const script = document.createElement("script");
-          script.src = PEER_URLS[idx++];
-          script.async = true;
-          script.onload = () => {
-            if (typeof window.Peer !== "undefined") {
-              net.peerReady = true;
-              resolve();
-            } else {
-              tryNext();
-            }
-          };
-          script.onerror = () => tryNext();
-          document.head.appendChild(script);
-        }
-        tryNext();
-      });
-
-      return net.peerLoading;
+    function getActiveRoom() {
+      try { return localStorage.getItem(LS_KEYS.ACTIVE_ROOM) || ""; } catch (e) { return ""; }
     }
 
-    /* =========================================================================
-       GESTIÓN DEL MAZO Y CATEGORÍAS
-       ========================================================================= */
-    function getAvailableIndices(cat) {
-      const list = [];
-      for (let i = 0; i < CARDS.length; i++) {
-        if ((cat === "ALL" || CARDS[i].era === cat) && !app.seen.has(i)) {
-          list.push(i);
-        }
-      }
-      return list;
+    function saveSingleState() {
+      try {
+        localStorage.setItem(LS_KEYS.SINGLE_PLAYERS, JSON.stringify(state.singlePlayers));
+        localStorage.setItem(LS_KEYS.SINGLE_USED, JSON.stringify(state.singleUsed));
+        localStorage.setItem(LS_KEYS.SINGLE_CAT, state.singleCategory);
+        localStorage.setItem(LS_KEYS.SINGLE_IMPOPULAR, String(state.singleImpopular));
+      } catch (e) {}
     }
 
-    function pickCard() {
-      let pool = getAvailableIndices(app.category);
-      if (pool.length === 0) {
-        // Reiniciar solo las de la categoría actual
-        for (let i = 0; i < CARDS.length; i++) {
-          if (app.category === "ALL" || CARDS[i].era === app.category) {
-            app.seen.delete(i);
+    // =========================================================
+    // INICIALIZACIÓN DE FIREBASE REALTIME DATABASE
+    // =========================================================
+    function resolveFirebaseConfig() {
+      const hasInline = FIREBASE_CONFIG &&
+        typeof FIREBASE_CONFIG.databaseURL === "string" &&
+        FIREBASE_CONFIG.databaseURL.startsWith("http") &&
+        !FIREBASE_CONFIG.databaseURL.includes("PEGA_AQUI");
+
+      if (hasInline) return FIREBASE_CONFIG;
+
+      // Compatibilidad inteligente con entorno inyectado si existe
+      try {
+        if (typeof window.__firebase_config !== "undefined") {
+          const parsed = typeof window.__firebase_config === "string"
+            ? JSON.parse(window.__firebase_config)
+            : window.__firebase_config;
+          if (parsed && typeof parsed.databaseURL === "string" && parsed.databaseURL.startsWith("http")) {
+            return parsed;
           }
         }
-        saveSeen();
-        pool = getAvailableIndices(app.category);
-        showToast("Mazo completado: se ha barajado de nuevo");
-      }
-      return pool[Math.floor(Math.random() * pool.length)];
+      } catch (e) {}
+
+      return null;
     }
 
-    function updateCategoryUI() {
-      ["ALL", "P", "A", "F"].forEach((cat) => {
-        const rem = getAvailableIndices(cat).length;
-        document.querySelectorAll(`[data-count="${cat}"]`).forEach((el) => {
-          el.textContent = `${rem} disponibles`;
+    function initFirebase() {
+      if (state.fbReady && state.fbDb) return true;
+      const cfg = resolveFirebaseConfig();
+      if (!cfg) return false;
+      if (typeof window.firebase === "undefined") return false;
+
+      try {
+        if (!window.firebase.apps.length) {
+          window.firebase.initializeApp(cfg);
+        }
+        state.fbDb = window.firebase.database();
+        state.fbReady = true;
+
+        // Monitor discreto de estado de conexión en tiempo real
+        state.fbDb.ref(".info/connected").on("value", (snap) => {
+          state.fbConnected = snap.val() === true;
+          updateConnectionBadges();
         });
+
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function updateConnectionBadges() {
+      document.querySelectorAll(".conn-dot").forEach((dot) => {
+        dot.className = `conn-dot w-2 h-2 rounded-full ${state.fbConnected ? "bg-emerald-500" : "bg-amber-400 animate-pulse"}`;
       });
-
-      const currentRem = getAvailableIndices(app.category).length;
-      $("single-rem-label").textContent = `${currentRem} sin salir`;
-      $("host-rem-label").textContent = `${currentRem} sin salir`;
-
-      document.querySelectorAll(".deck-btn").forEach((btn) => {
-        btn.classList.toggle("selected", btn.dataset.cat === app.category);
+      document.querySelectorAll(".conn-label").forEach((lbl) => {
+        lbl.textContent = state.fbConnected ? "Conectado" : "Reconectando...";
       });
     }
 
-    /* =========================================================================
-       MODO 1 SOLO MÓVIL
-       ========================================================================= */
-    function renderSinglePlayers() {
+    function getMissingFirebaseMessage() {
+      return "Falta configurar Firebase: abre index.html y pega tus claves reales de Firebase Realtime Database en FIREBASE_CONFIG al inicio del script. El modo «1 Solo Móvil» funciona siempre sin configuración.";
+    }
+
+    // =========================================================
+    // SELECCIÓN DE CARTAS Y CATEGORÍAS
+    // =========================================================
+    function getCategoryIndices(catId, usedMap) {
+      const cat = CATEGORIES.find((c) => c.id === catId) || CATEGORIES[0];
+      const available = [];
+      for (let i = 0; i < CARDS.length; i++) {
+        if ((!cat.type || CARDS[i].type === cat.type) && !(usedMap && usedMap[i])) {
+          available.push(i);
+        }
+      }
+      return available;
+    }
+
+    function pickNextCard(catId, usedMap) {
+      const nextUsed = Object.assign({}, usedMap || {});
+      let pool = getCategoryIndices(catId, nextUsed);
+      let reshuffled = false;
+
+      if (pool.length === 0) {
+        const cat = CATEGORIES.find((c) => c.id === catId) || CATEGORIES[0];
+        for (let i = 0; i < CARDS.length; i++) {
+          if (!cat.type || CARDS[i].type === cat.type) {
+            delete nextUsed[i];
+          }
+        }
+        pool = getCategoryIndices(catId, nextUsed);
+        reshuffled = true;
+      }
+
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      nextUsed[chosen] = true;
+      return { index: chosen, usedMap: nextUsed, reshuffled };
+    }
+
+    function renderCategoryButtons(containerId, selectedCat, usedMap, onSelect) {
+      const container = $(containerId);
+      container.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const count = getCategoryIndices(cat.id, usedMap).length;
+        const isSel = cat.id === selectedCat;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `p-3 rounded-xl border text-left transition ${
+          isSel
+            ? "border-gray-900 bg-gray-50 ring-1 ring-gray-900"
+            : "border-gray-200 bg-white hover:border-gray-300"
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-1.5 text-sm font-bold text-gray-900">
+            <span class="w-2 h-2 rounded-full" style="background:${cat.dot}"></span>
+            <span>${cat.label}</span>
+          </div>
+          <div class="text-xs text-gray-500 mt-0.5">${count} disponibles</div>
+        `;
+        btn.addEventListener("click", () => onSelect(cat.id));
+        container.appendChild(btn);
+      });
+    }
+
+    function setToggleUI(btnId, isOn) {
+      const btn = $(btnId);
+      if (!btn) return;
+      btn.classList.toggle("on", !!isOn);
+      btn.setAttribute("aria-checked", isOn ? "true" : "false");
+    }
+
+    // =========================================================
+    // MODO ONLINE (FIREBASE REALTIME DATABASE)
+    // =========================================================
+    async function createOnlineRoom() {
+      const errBox = $("host-error-box");
+      errBox.classList.add("hidden");
+
+      if (!initFirebase()) {
+        errBox.textContent = getMissingFirebaseMessage();
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const name = $("host-name-input").value.trim() || "Anfitrión";
+      savePlayerName(name);
+
+      const btn = $("btn-create-room");
+      btn.disabled = true;
+      btn.textContent = "Creando sala...";
+
+      try {
+        let code = generateRoomCode();
+        // Comprobar si el código ya existe para evitar colisiones
+        const checkSnap = await state.fbDb.ref("salas/" + code).once("value");
+        if (checkSnap.exists()) {
+          code = generateRoomCode();
+        }
+
+        const roomPayload = {
+          createdAt: Date.now(),
+          hostId: state.playerId,
+          category: state.hostCategory,
+          impopularEnabled: state.hostImpopular,
+          phase: "lobby",
+          round: 0,
+          currentCardIndex: 0,
+          usedIndices: {},
+          players: {
+            [state.playerId]: {
+              id: state.playerId,
+              name: name,
+              color: PLAYER_COLORS[0],
+              joinedAt: Date.now()
+            }
+          },
+          votes: {}
+        };
+
+        await state.fbDb.ref("salas/" + code).set(roomPayload);
+        subscribeToRoom(code);
+        showToast(`Sala ${code} creada`);
+      } catch (e) {
+        const isPerm = e && (e.code === "PERMISSION_DENIED" || String(e.message || "").includes("PERMISSION_DENIED"));
+        errBox.textContent = isPerm
+          ? "Permiso denegado por Firebase (PERMISSION_DENIED). Entra en Firebase → Realtime Database → Reglas y asegúrate de tener habilitado el modo de prueba (read/write: true)."
+          : "No se pudo crear la sala. Comprueba tu conexión a internet.";
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Crear sala y obtener código";
+      }
+    }
+
+    async function joinOnlineRoom(explicitCode, silentAuto) {
+      const errBox = $("join-error-box");
+      errBox.classList.add("hidden");
+
+      if (!initFirebase()) {
+        if (!silentAuto) {
+          errBox.textContent = getMissingFirebaseMessage();
+          errBox.classList.remove("hidden");
+        }
+        return;
+      }
+
+      const code = (explicitCode || $("join-code-input").value || "").trim().toUpperCase();
+      const name = $("join-name-input").value.trim() || state.playerName || "Jugador";
+
+      if (code.length !== 4) {
+        if (!silentAuto) showToast("Introduce un código de 4 letras");
+        return;
+      }
+
+      savePlayerName(name);
+      const btn = $("btn-join-room");
+      btn.disabled = true;
+      btn.textContent = "Conectando...";
+
+      try {
+        const roomRef = state.fbDb.ref("salas/" + code);
+        const snap = await roomRef.once("value");
+
+        if (!snap.exists()) {
+          if (!silentAuto) {
+            errBox.textContent = `No existe ninguna sala con el código ${code}. Revisa las letras.`;
+            errBox.classList.remove("hidden");
+          } else {
+            saveActiveRoom("");
+          }
+          return;
+        }
+
+        const data = snap.val() || {};
+        const playersObj = data.players || {};
+        const existing = playersObj[state.playerId];
+        const playerList = Object.values(playersObj);
+
+        if (!existing && playerList.length >= 10) {
+          errBox.textContent = "Esta sala ya está llena (máximo 10 jugadores).";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        // Asignar color libre si es nuevo jugador
+        let assignedColor = existing ? existing.color : PLAYER_COLORS[0];
+        if (!existing) {
+          const usedColors = new Set(playerList.map((p) => p.color));
+          assignedColor = PLAYER_COLORS.find((c) => !usedColors.has(c)) || PLAYER_COLORS[playerList.length % PLAYER_COLORS.length];
+        }
+
+        await roomRef.child("players/" + state.playerId).set({
+          id: state.playerId,
+          name: name,
+          color: assignedColor,
+          joinedAt: existing ? existing.joinedAt : Date.now()
+        });
+
+        subscribeToRoom(code);
+        if (!silentAuto) showToast(`Conectado a la sala ${code}`);
+      } catch (e) {
+        if (!silentAuto) {
+          const isPerm = e && (e.code === "PERMISSION_DENIED" || String(e.message || "").includes("PERMISSION_DENIED"));
+          errBox.textContent = isPerm
+            ? "Permiso denegado por Firebase (PERMISSION_DENIED). Revisa las reglas de Realtime Database en tu consola de Firebase."
+            : "Error al conectar con la sala. Revisa tu conexión a internet.";
+          errBox.classList.remove("hidden");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar en la sala";
+      }
+    }
+
+    function subscribeToRoom(code) {
+      unsubscribeFromRoom(false);
+      state.mode = "online";
+      state.roomCode = code;
+      state.lastOnlineRound = 0;
+      state.lastOnlineCard = -1;
+      saveActiveRoom(code);
+
+      state.roomRef = state.fbDb.ref("salas/" + code);
+      state.roomRef.on("value", (snap) => {
+        if (!snap.exists()) {
+          showToast("La sala ya no existe");
+          unsubscribeFromRoom(true);
+          showScreen("screen-home");
+          return;
+        }
+        state.roomData = snap.val();
+        renderOnlineState();
+      }, () => {
+        showToast("Error de sincronización con Firebase");
+      });
+    }
+
+    function unsubscribeFromRoom(clearSaved) {
+      if (state.roomRef) {
+        try { state.roomRef.off(); } catch (e) {}
+        state.roomRef = null;
+      }
+      state.roomData = null;
+      state.roomCode = "";
+      if (clearSaved) saveActiveRoom("");
+    }
+
+    function isOnlineHost() {
+      return !!(state.roomData && state.roomData.hostId === state.playerId);
+    }
+
+    function getSortedOnlinePlayers(data) {
+      const obj = (data && data.players) || {};
+      return Object.values(obj).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    }
+
+    function renderOnlineState() {
+      const data = state.roomData;
+      if (!data) return;
+
+      const players = getSortedOnlinePlayers(data);
+      const isHost = isOnlineHost();
+      const votesObj = data.votes || {};
+      const phase = data.phase || "lobby";
+
+      if (phase === "lobby") {
+        $("lobby-code-display").textContent = state.roomCode;
+        $("lobby-players-count").textContent = `${players.length} / 10`;
+        $("btn-lobby-settings").classList.toggle("hidden", !isHost);
+
+        const chips = $("lobby-players-chips");
+        chips.innerHTML = "";
+        players.forEach((p) => {
+          const isH = p.id === data.hostId;
+          const chip = document.createElement("div");
+          chip.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-800";
+          chip.innerHTML = `
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.color}"></span>
+            <span>${escapeHtml(p.name)}</span>
+            ${isH ? '<span class="text-[10px] font-bold uppercase text-gray-400">Anfitrión</span>' : ""}
+          `;
+          chips.appendChild(chip);
+        });
+
+        const btnStart = $("btn-start-online");
+        btnStart.classList.toggle("hidden", !isHost);
+        btnStart.disabled = players.length < 2;
+        btnStart.textContent = players.length < 2
+          ? "Esperando al menos 2 jugadores..."
+          : `Empezar partida (${players.length} jugadores)`;
+
+        $("lobby-guest-msg").classList.toggle("hidden", isHost);
+        $("btn-take-control-lobby").classList.toggle("hidden", isHost);
+
+        showScreen("screen-lobby");
+        return;
+      }
+
+      if (phase === "voting") {
+        const card = CARDS[data.currentCardIndex] || CARDS[0];
+        const isNewCard = (data.round !== state.lastOnlineRound) || (data.currentCardIndex !== state.lastOnlineCard);
+        state.lastOnlineRound = data.round || 1;
+        state.lastOnlineCard = data.currentCardIndex || 0;
+
+        $("ovote-room-code").textContent = state.roomCode;
+        $("ovote-round-label").textContent = `Ronda ${data.round || 1}`;
+        applyEraBadge($("ovote-era-badge"), card.type);
+        $("ovote-topic").textContent = card.topic;
+        $("ovote-left").textContent = card.left;
+        $("ovote-right").textContent = card.right;
+        $("btn-skip-online").classList.toggle("hidden", !isHost);
+
+        const me = (data.players && data.players[state.playerId]) || null;
+        const myColor = me ? me.color : "#111827";
+        const myVote = votesObj[state.playerId];
+        const hasVoted = typeof myVote === "number";
+
+        const slider = $("ovote-slider");
+        slider.style.setProperty("--thumb-color", myColor);
+        if (isNewCard) {
+          slider.value = hasVoted ? myVote : 50;
+          $("ovote-value").textContent = slider.value;
+        }
+        $("ovote-value").style.color = myColor;
+
+        $("btn-submit-ovote").textContent = hasVoted
+          ? "✓ Voto enviado (toca para actualizar)"
+          : "Confirmar mi voto";
+        $("ovote-hint").textContent = hasVoted
+          ? "Puedes ajustar tu postura antes de que se revelen los resultados"
+          : "Desliza en secreto y confirma tu postura";
+
+        // Progreso de votos
+        let votedCount = 0;
+        const chips = $("ovote-players-chips");
+        chips.innerHTML = "";
+        players.forEach((p) => {
+          const done = typeof votesObj[p.id] === "number";
+          if (done) votedCount++;
+          const chip = document.createElement("div");
+          chip.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
+            done
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+              : "bg-gray-50 border-gray-200 text-gray-500"
+          }`;
+          chip.innerHTML = `
+            <span class="w-2 h-2 rounded-full" style="background:${p.color}"></span>
+            <span>${escapeHtml(p.name)}</span>
+            ${done ? "<span>✓</span>" : ""}
+          `;
+          chips.appendChild(chip);
+        });
+        $("ovote-progress").textContent = `${votedCount} / ${players.length}`;
+
+        $("btn-reveal-online").classList.toggle("hidden", !isHost);
+        $("btn-take-control-vote").classList.toggle("hidden", isHost);
+
+        // Si el anfitrión ve que ya votaron todos, revelar automáticamente
+        if (isHost && players.length >= 2 && votedCount === players.length) {
+          state.roomRef.update({ phase: "revealed" });
+        }
+
+        showScreen("screen-online-vote");
+        return;
+      }
+
+      if (phase === "revealed") {
+        const card = CARDS[data.currentCardIndex] || CARDS[0];
+        const voteList = [];
+        players.forEach((p) => {
+          if (typeof votesObj[p.id] === "number") {
+            voteList.push({ name: p.name, color: p.color, value: votesObj[p.id] });
+          }
+        });
+
+        renderRevealScreen({
+          card,
+          round: data.round || 1,
+          votes: voteList,
+          impopularEnabled: data.impopularEnabled !== false,
+          canControl: isHost,
+          isOnline: true
+        });
+        showScreen("screen-reveal");
+      }
+    }
+
+    function hostLaunchNextOnlineRound(isSkip) {
+      if (!state.roomRef || !state.roomData) return;
+      const cat = state.roomData.category || "aleatorio";
+      const pick = pickNextCard(cat, state.roomData.usedIndices || {});
+      if (pick.reshuffled) showToast("Mazo completado: barajado de nuevo");
+
+      const nextRound = isSkip ? (state.roomData.round || 1) : ((state.roomData.round || 0) + 1);
+      state.roomRef.update({
+        phase: "voting",
+        round: nextRound,
+        currentCardIndex: pick.index,
+        usedIndices: pick.usedMap,
+        votes: {}
+      });
+    }
+
+    function submitOnlineVote() {
+      if (!state.roomRef || !state.roomData) return;
+      const val = parseInt($("ovote-slider").value, 10);
+      state.roomRef.child("votes/" + state.playerId).set(val)
+        .then(() => showToast("Voto guardado"))
+        .catch(() => showToast("Error al enviar el voto"));
+    }
+
+    function takeOnlineControl() {
+      if (!state.roomRef) return;
+      state.roomRef.update({ hostId: state.playerId })
+        .then(() => showToast("Ahora controlas la sala"))
+        .catch(() => showToast("No se pudo tomar el control"));
+    }
+
+    // =========================================================
+    // MODO 1 SOLO MÓVIL (OFFLINE)
+    // =========================================================
+    function renderSingleSetup() {
       const list = $("single-players-list");
       list.innerHTML = "";
-
-      app.players.forEach((name, idx) => {
+      state.singlePlayers.forEach((name, idx) => {
         const row = document.createElement("div");
-        row.className = "player-row";
+        row.className = "flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200";
 
         const dot = document.createElement("span");
-        dot.className = "dot";
-        dot.style.background = COLORS[idx % COLORS.length];
+        dot.className = "w-3 h-3 rounded-full shrink-0";
+        dot.style.background = PLAYER_COLORS[idx % PLAYER_COLORS.length];
 
         const input = document.createElement("input");
-        input.className = "player-name-input";
         input.type = "text";
         input.maxLength = 18;
         input.value = name;
         input.placeholder = `Jugador ${idx + 1}`;
+        input.className = "flex-1 bg-transparent text-sm font-semibold text-gray-900 py-1.5 focus:outline-none min-w-0";
         input.addEventListener("input", () => {
-          app.players[idx] = input.value.trim() || `Jugador ${idx + 1}`;
-          savePlayers();
+          state.singlePlayers[idx] = input.value.trim() || `Jugador ${idx + 1}`;
+          saveSingleState();
         });
 
         row.appendChild(dot);
         row.appendChild(input);
 
-        if (app.players.length > 2) {
+        if (state.singlePlayers.length > 2) {
           const del = document.createElement("button");
-          del.className = "btn-del";
           del.type = "button";
+          del.className = "w-7 h-7 rounded-lg text-gray-400 hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center text-base";
           del.textContent = "×";
           del.addEventListener("click", () => {
-            app.players.splice(idx, 1);
-            savePlayers();
-            renderSinglePlayers();
+            state.singlePlayers.splice(idx, 1);
+            saveSingleState();
+            renderSingleSetup();
           });
           row.appendChild(del);
         }
@@ -2052,78 +1724,77 @@ F|Volver a valorar más el cara a cara y lo analógico por puro hartazgo digital
         list.appendChild(row);
       });
 
-      $("single-player-count").textContent = `${app.players.length} jugadores`;
-      $("btn-add-player").classList.toggle("hidden", app.players.length >= 10);
+      $("single-players-count").textContent = `${state.singlePlayers.length} jugadores`;
+      $("btn-add-single-player").classList.toggle("hidden", state.singlePlayers.length >= 10);
+
+      renderCategoryButtons("single-cat-grid", state.singleCategory, state.singleUsed, (catId) => {
+        state.singleCategory = catId;
+        saveSingleState();
+        renderSingleSetup();
+      });
+
+      const rem = getCategoryIndices(state.singleCategory, state.singleUsed).length;
+      $("single-cat-count").textContent = `${rem} disponibles`;
+      setToggleUI("toggle-single-impopular", state.singleImpopular);
     }
 
-    function startSingleRound() {
-      app.mode = "single";
-      app.cardIndex = pickCard();
-      app.seen.add(app.cardIndex);
-      saveSeen();
-      updateCategoryUI();
+    function startSingleRound(isSkip) {
+      state.mode = "single";
+      const pick = pickNextCard(state.singleCategory, state.singleUsed);
+      state.singleUsed = pick.usedMap;
+      state.singleCardIndex = pick.index;
+      if (pick.reshuffled) showToast("Mazo completado: barajado de nuevo");
 
-      const n = app.players.length;
-      app.turnOrder = [];
-      for (let i = 0; i < n; i++) {
-        app.turnOrder.push((app.turnOffset + i) % n);
+      if (!isSkip) {
+        state.singleRound++;
+        const n = state.singlePlayers.length;
+        state.singleTurnOrder = [];
+        for (let i = 0; i < n; i++) {
+          state.singleTurnOrder.push((state.singleTurnOffset + i) % n);
+        }
+        state.singleTurnOffset = (state.singleTurnOffset + 1) % n;
       }
-      app.turnOffset = (app.turnOffset + 1) % n;
-      app.turnPos = 0;
-      app.votes = [];
 
-      renderPassScreen();
-      showScreen("screen-pass");
+      state.singleTurnPos = 0;
+      state.singleVotes = [];
+      saveSingleState();
+
+      renderSinglePass();
+      showScreen("screen-single-pass");
     }
 
-    function renderPassScreen() {
-      const card = CARDS[app.cardIndex];
-      const badge = $("pass-era-badge");
-      badge.className = `era-badge era-${card.era}`;
-      badge.textContent = ERA_NAMES[card.era];
+    function renderSinglePass() {
+      const pIdx = state.singleTurnOrder[state.singleTurnPos];
+      const name = state.singlePlayers[pIdx];
+      const color = PLAYER_COLORS[pIdx % PLAYER_COLORS.length];
 
-      $("pass-topic").textContent = card.topic;
-      $("pass-left").textContent = card.left;
-      $("pass-right").textContent = card.right;
-      $("btn-skip-card").classList.toggle("hidden", app.turnPos > 0);
-
-      const pIdx = app.turnOrder[app.turnPos];
-      const name = app.players[pIdx];
-      const color = COLORS[pIdx % COLORS.length];
-
-      const avatar = $("pass-avatar");
+      $("spass-round-label").textContent = `Ronda ${state.singleRound}`;
+      const avatar = $("spass-avatar");
       avatar.style.background = color;
       avatar.textContent = name.charAt(0).toUpperCase();
+      $("spass-name").textContent = name;
+      $("btn-skip-single").classList.toggle("hidden", state.singleTurnPos > 0);
 
-      $("pass-name").textContent = name;
-      $("btn-go-vote").textContent = `Soy ${name}, votar`;
-
-      const pills = $("pass-pills");
+      const pills = $("spass-pills");
       pills.innerHTML = "";
-      app.turnOrder.forEach((idx, pos) => {
+      state.singleTurnOrder.forEach((_, pos) => {
         const pill = document.createElement("div");
-        pill.className = "pill";
-        if (pos < app.turnPos) pill.classList.add("done");
-        if (pos === app.turnPos) {
-          pill.classList.add("current");
-          pill.style.background = color;
-        }
+        pill.className = "h-1.5 rounded-full transition-all";
+        pill.style.width = pos === state.singleTurnPos ? "28px" : "16px";
+        pill.style.background = pos < state.singleTurnPos ? "#111827" : (pos === state.singleTurnPos ? color : "#E5E7EB");
         pills.appendChild(pill);
       });
     }
 
-    function renderSingleVoteScreen() {
-      const card = CARDS[app.cardIndex];
-      const pIdx = app.turnOrder[app.turnPos];
-      const name = app.players[pIdx];
-      const color = COLORS[pIdx % COLORS.length];
-
-      const badge = $("svote-era-badge");
-      badge.className = `era-badge era-${card.era}`;
-      badge.textContent = ERA_NAMES[card.era];
+    function renderSingleVote() {
+      const card = CARDS[state.singleCardIndex];
+      const pIdx = state.singleTurnOrder[state.singleTurnPos];
+      const name = state.singlePlayers[pIdx];
+      const color = PLAYER_COLORS[pIdx % PLAYER_COLORS.length];
 
       $("svote-dot").style.background = color;
       $("svote-player-name").textContent = name;
+      applyEraBadge($("svote-era-badge"), card.type);
       $("svote-topic").textContent = card.topic;
       $("svote-left").textContent = card.left;
       $("svote-right").textContent = card.right;
@@ -2131,526 +1802,129 @@ F|Volver a valorar más el cara a cara y lo analógico por puro hartazgo digital
       const slider = $("svote-slider");
       slider.value = 50;
       slider.style.setProperty("--thumb-color", color);
-      $("svote-num").textContent = "50";
-      $("svote-num").style.color = color;
+      $("svote-value").textContent = "50";
+      $("svote-value").style.color = color;
     }
 
-    /* =========================================================================
-       MODO VARIOS MÓVILES (PEERJS BAJO DEMANDA)
-       ========================================================================= */
-    function makeRoomCode() {
-      let code = "";
-      for (let i = 0; i < 4; i++) {
-        code += ROOM_CHARS[Math.floor(Math.random() * ROOM_CHARS.length)];
-      }
-      return code;
-    }
-
-    function resetNetwork() {
-      clearInterval(net.pingTimer);
-      net.pingTimer = null;
-      releaseWakeLock();
-      net.conns.forEach((c) => { try { c.close(); } catch (e) {} });
-      net.conns.clear();
-      if (net.hostConn) {
-        try { net.hostConn.close(); } catch (e) {}
-        net.hostConn = null;
-      }
-      if (net.peer) {
-        try { net.peer.destroy(); } catch (e) {}
-        net.peer = null;
-      }
-      net.players = [];
-      net.secretVotes.clear();
-      net.votedIds = [];
-      net.phase = "lobby";
-      net.myVoteLocked = false;
-      app.mode = "single";
-    }
-
-    async function createHostRoom() {
-      const name = $("host-name").value.trim() || "Anfitrión";
-      saveMyName(name);
-
-      const note = $("host-status-note");
-      const btn = $("btn-create-room");
-      btn.disabled = true;
-      note.textContent = "Preparando conexión de sala...";
-      note.classList.remove("hidden");
-
-      try {
-        await loadPeerJS();
-      } catch (e) {
-        btn.disabled = false;
-        note.textContent = "No hay conexión a Internet para abrir la sala.";
-        return;
-      }
-
-      resetNetwork();
-      app.mode = "host";
-      net.myName = name;
-      net.myId = "HOST";
-      net.roomCode = makeRoomCode();
-      net.players = [{ id: "HOST", name, color: COLORS[0] }];
-      net.phase = "lobby";
-
-      net.peer = new window.Peer(PEER_PREFIX + net.roomCode, PEER_CONFIG);
-
-      net.peer.on("open", () => {
-        btn.disabled = false;
-        note.classList.add("hidden");
-        acquireWakeLock();
-        renderLobby();
-        showScreen("screen-lobby");
-        showToast(`Sala ${net.roomCode} creada`);
-      });
-
-      net.peer.on("connection", (conn) => {
-        conn.on("data", (msg) => onHostData(conn, msg));
-        conn.on("close", () => onGuestLeft(conn.peer));
-        conn.on("error", () => onGuestLeft(conn.peer));
-      });
-
-      net.peer.on("error", (err) => {
-        btn.disabled = false;
-        if (err && err.type === "unavailable-id") {
-          createHostRoom();
-        } else {
-          note.textContent = "Error al crear la sala. Inténtalo de nuevo.";
-          note.classList.remove("hidden");
-        }
-      });
-    }
-
-    function onHostData(conn, msg) {
-      if (!msg || typeof msg !== "object") return;
-      if (msg.type === "ping") {
-        try { conn.send({ type: "pong" }); } catch (e) {}
-        return;
-      }
-      if (msg.type === "join") {
-        const id = conn.peer;
-        const gName = (msg.name || "Jugador").trim().slice(0, 18) || "Jugador";
-        const exists = net.players.find((p) => p.id === id);
-
-        if (!exists && net.players.length >= 10) {
-          try { conn.send({ type: "error", message: "La sala está llena (máx. 10)" }); } catch (e) {}
-          return;
-        }
-        net.conns.set(id, conn);
-        if (!exists) {
-          net.players.push({ id, name: gName, color: COLORS[net.players.length % COLORS.length] });
-        } else {
-          exists.name = gName;
-        }
-        broadcastState();
-        return;
-      }
-      if (msg.type === "vote" && net.phase === "voting") {
-        const val = Math.max(0, Math.min(100, parseInt(msg.value, 10) || 50));
-        net.secretVotes.set(conn.peer, val);
-        net.votedIds = Array.from(net.secretVotes.keys());
-        broadcastState();
-        checkAutoReveal();
-      }
-    }
-
-    function onGuestLeft(peerId) {
-      if (app.mode !== "host") return;
-      net.conns.delete(peerId);
-      if (net.phase === "lobby") {
-        net.players = net.players.filter((p) => p.id !== peerId);
-        net.players.forEach((p, i) => { p.color = COLORS[i % COLORS.length]; });
-      }
-      broadcastState();
-    }
-
-    function broadcastState() {
-      const payload = {
-        type: "state",
-        roomCode: net.roomCode,
-        phase: net.phase,
-        players: net.players,
-        category: app.category,
-        cardIndex: app.cardIndex,
-        votedIds: Array.from(net.secretVotes.keys()),
-        votes: net.phase === "reveal" ? app.votes : null
-      };
-
-      net.conns.forEach((c) => {
-        if (c.open) {
-          try { c.send(payload); } catch (e) {}
-        }
-      });
-
-      applyMultiState(payload);
-    }
-
-    function hostStartRound() {
-      if (net.players.length < 2) {
-        showToast("Se necesitan al menos 2 jugadores");
-        return;
-      }
-      app.cardIndex = pickCard();
-      app.seen.add(app.cardIndex);
-      saveSeen();
-      updateCategoryUI();
-
-      net.secretVotes.clear();
-      net.votedIds = [];
-      net.myVoteLocked = false;
-      net.phase = "voting";
-      broadcastState();
-    }
-
-    function checkAutoReveal() {
-      if (net.phase !== "voting") return;
-      if (net.players.length >= 2 && net.players.every((p) => net.secretVotes.has(p.id))) {
-        hostRevealRound();
-      }
-    }
-
-    function hostRevealRound() {
-      if (net.phase !== "voting") return;
-      const results = [];
-      net.players.forEach((p) => {
-        if (net.secretVotes.has(p.id)) {
-          results.push({ name: p.name, color: p.color, value: net.secretVotes.get(p.id) });
-        }
-      });
-      if (results.length === 0) {
-        showToast("Aún no ha votado nadie");
-        return;
-      }
-      app.votes = results;
-      net.phase = "reveal";
-      broadcastState();
-    }
-
-    async function joinGuestRoom(isReconnect = false) {
-      const name = (isReconnect ? net.myName : $("join-name").value.trim()) || "Invitado";
-      const code = (isReconnect ? net.roomCode : $("join-code").value.trim().toUpperCase());
-
-      if (code.length !== 4) {
-        showToast("Introduce el código de 4 letras");
-        return;
-      }
-      saveMyName(name);
-
-      const note = $("join-status-note");
-      const btn = $("btn-join-room");
-      if (!isReconnect) {
-        btn.disabled = true;
-        note.textContent = `Conectando con la sala ${code}...`;
-        note.classList.remove("hidden");
-      }
-
-      try {
-        await loadPeerJS();
-      } catch (e) {
-        btn.disabled = false;
-        note.textContent = "Sin conexión a Internet para unirse.";
-        note.classList.remove("hidden");
-        return;
-      }
-
-      if (net.peer) {
-        try { net.peer.destroy(); } catch (e) {}
-      }
-      clearInterval(net.pingTimer);
-
-      app.mode = "guest";
-      net.myName = name;
-      net.roomCode = code;
-
-      net.peer = new window.Peer(PEER_CONFIG);
-
-      net.peer.on("open", (id) => {
-        net.myId = id;
-        const conn = net.peer.connect(PEER_PREFIX + code, { reliable: true });
-        net.hostConn = conn;
-
-        conn.on("open", () => {
-          btn.disabled = false;
-          note.classList.add("hidden");
-          $("lobby-reconnect").classList.add("hidden");
-          $("mvote-reconnect").classList.add("hidden");
-          conn.send({ type: "join", name });
-
-          clearInterval(net.pingTimer);
-          net.pingTimer = setInterval(() => {
-            if (net.hostConn && net.hostConn.open) {
-              try { net.hostConn.send({ type: "ping" }); } catch (e) {}
-            }
-          }, 15000);
-        });
-
-        conn.on("data", (msg) => {
-          if (!msg || typeof msg !== "object") return;
-          if (msg.type === "pong") return;
-          if (msg.type === "error") {
-            showToast(msg.message || "No se pudo entrar");
-            resetNetwork();
-            showScreen("screen-join");
-            return;
-          }
-          if (msg.type === "state") {
-            applyMultiState(msg);
-          }
-        });
-
-        conn.on("close", () => {
-          if (app.mode === "guest") {
-            $("lobby-reconnect").classList.remove("hidden");
-            $("mvote-reconnect").classList.remove("hidden");
-          }
-        });
-
-        conn.on("error", () => {
-          btn.disabled = false;
-          note.textContent = "No se encontró la sala. Revisa el código.";
-          note.classList.remove("hidden");
-        });
-      });
-
-      net.peer.on("error", () => {
-        btn.disabled = false;
-        note.textContent = "No se pudo conectar. Comprueba el código.";
-        note.classList.remove("hidden");
-      });
-    }
-
-    function applyMultiState(msg) {
-      const prevPhase = net.phase;
-      const prevCard = app.cardIndex;
-
-      net.roomCode = msg.roomCode;
-      net.players = msg.players || [];
-      net.votedIds = msg.votedIds || [];
-      app.category = msg.category || "ALL";
-      app.cardIndex = msg.cardIndex || 0;
-      net.phase = msg.phase;
-
-      if (net.phase === "lobby") {
-        renderLobby();
-        showScreen("screen-lobby");
-        return;
-      }
-
-      if (net.phase === "voting") {
-        const isNew = prevPhase !== "voting" || prevCard !== app.cardIndex;
-        if (isNew) net.myVoteLocked = false;
-        renderMultiVote(isNew);
-        showScreen("screen-multi-vote");
-        return;
-      }
-
-      if (net.phase === "reveal") {
-        app.votes = msg.votes || [];
-        renderReveal();
-        showScreen("screen-reveal");
-      }
-    }
-
-    function renderLobby() {
-      const isHost = app.mode === "host";
-      $("lobby-role-label").textContent = isHost ? "Anfitrión" : "Invitado";
-      $("lobby-code").textContent = net.roomCode;
-      $("lobby-count").textContent = `${net.players.length} / 10`;
-      $("lobby-share").classList.toggle("hidden", !isHost);
-      $("btn-open-quick-lobby").classList.toggle("hidden", !isHost);
-
-      const chips = $("lobby-chips");
-      chips.innerHTML = "";
-      net.players.forEach((p) => {
-        const el = document.createElement("div");
-        el.className = "chip";
-        el.innerHTML = `<span class="dot" style="background:${p.color}"></span><span>${escapeHtml(p.name)}</span>`;
-        chips.appendChild(el);
-      });
-
-      const btnStart = $("btn-start-multi");
-      btnStart.classList.toggle("hidden", !isHost);
-      btnStart.disabled = net.players.length < 2;
-      btnStart.textContent = net.players.length < 2
-        ? "Esperando al menos 2 jugadores..."
-        : `Empezar partida (${net.players.length} jugadores)`;
-
-      $("lobby-guest-wait").classList.toggle("hidden", isHost);
-    }
-
-    function renderMultiVote(resetSlider) {
-      const card = CARDS[app.cardIndex];
-      $("mvote-code").textContent = net.roomCode;
-
-      const badge = $("mvote-era-badge");
-      badge.className = `era-badge era-${card.era}`;
-      badge.textContent = ERA_NAMES[card.era];
-
-      $("mvote-topic").textContent = card.topic;
-      $("mvote-left").textContent = card.left;
-      $("mvote-right").textContent = card.right;
-
-      const me = net.players.find((p) => p.id === net.myId) || net.players[0];
-      const myColor = me ? me.color : "#18181B";
-
-      const slider = $("mvote-slider");
-      slider.style.setProperty("--thumb-color", myColor);
-      if (resetSlider) {
-        slider.value = 50;
-        $("mvote-num").textContent = "50";
-      }
-      $("mvote-num").style.color = myColor;
-
-      $("btn-send-mvote").textContent = net.myVoteLocked
-        ? "✓ Voto fijado (toca para cambiar)"
-        : "Fijar mi voto";
-      $("mvote-hint").textContent = net.myVoteLocked
-        ? "Puedes moverlo y volver a fijar antes de revelar"
-        : "Desliza en secreto y fija tu voto";
-
-      $("mvote-ready-text").textContent = `${net.votedIds.length} de ${net.players.length} listos`;
-
-      const chips = $("mvote-chips");
-      chips.innerHTML = "";
-      net.players.forEach((p) => {
-        const ready = net.votedIds.includes(p.id);
-        const el = document.createElement("div");
-        el.className = "chip" + (ready ? " ready" : "");
-        el.innerHTML = `<span class="dot" style="background:${p.color}"></span><span>${escapeHtml(p.name)}</span>${ready ? "<strong>✓</strong>" : ""}`;
-        chips.appendChild(el);
-      });
-
-      $("mvote-host-footer").classList.toggle("hidden", app.mode !== "host");
-    }
-
-    function sendMultiVote() {
-      const val = parseInt($("mvote-slider").value, 10);
-      net.myVoteLocked = true;
-
-      if (app.mode === "host") {
-        net.secretVotes.set("HOST", val);
-        net.votedIds = Array.from(net.secretVotes.keys());
-        broadcastState();
-        checkAutoReveal();
-      } else if (app.mode === "guest" && net.hostConn && net.hostConn.open) {
-        net.hostConn.send({ type: "vote", value: val });
-        renderMultiVote(false);
-        showToast("Voto enviado");
-      } else {
-        showToast("Sin conexión con el anfitrión");
-      }
-    }
-
-    /* =========================================================================
-       PANTALLA DE REVELACIÓN (ESPECTRO ANTI-SOLAPAMIENTO + OPINIÓN IMPOPULAR)
-       ========================================================================= */
-    function renderReveal() {
-      const card = CARDS[app.cardIndex];
-      const badge = $("reveal-era-badge");
-      badge.className = `era-badge era-${card.era}`;
-      badge.textContent = ERA_NAMES[card.era];
-
+    // =========================================================
+    // REVELACIÓN DEL ESPECTRO (ANTI-SOLAPAMIENTO + OPINIÓN IMPOPULAR)
+    // =========================================================
+    function renderRevealScreen({ card, round, votes, impopularEnabled, canControl, isOnline }) {
+      $("reveal-round-label").textContent = `Ronda ${round}`;
+      applyEraBadge($("reveal-era-badge"), card.type);
       $("reveal-topic").textContent = card.topic;
       $("reveal-left").textContent = card.left;
       $("reveal-right").textContent = card.right;
 
-      const sorted = [...app.votes].sort((a, b) => a.value - b.value);
-      const mean = sorted.reduce((acc, v) => acc + v.value, 0) / sorted.length;
-      const meanRound = Math.round(mean);
-      $("reveal-mean-label").textContent = `Media: ${meanRound}`;
-
-      // Espectro con algoritmo anti-solapamiento
+      const sorted = [...votes].sort((a, b) => a.value - b.value);
       const stage = $("reveal-stage");
       const track = $("reveal-track");
+      const list = $("reveal-votes-list");
       stage.innerHTML = "";
       track.innerHTML = "";
-
-      const meanLine = document.createElement("div");
-      meanLine.className = "mean-line";
-      meanLine.style.left = `${mean}%`;
-      meanLine.innerHTML = `<span class="mean-badge">Media ${meanRound}</span>`;
-      stage.appendChild(meanLine);
-
-      const rowLastX = [];
-      const MIN_GAP = 22;
-      const placed = sorted.map((v) => {
-        let row = 0;
-        while (row < rowLastX.length && (v.value - rowLastX[row]) < MIN_GAP) {
-          row++;
-        }
-        rowLastX[row] = v.value;
-        return { ...v, row };
-      });
-
-      const ROW_H = 34;
-      stage.style.height = `${Math.max(1, rowLastX.length) * ROW_H + 16}px`;
-
-      placed.forEach((item) => {
-        const clampedX = Math.max(8, Math.min(92, item.value));
-        const stemH = item.row * ROW_H + 8;
-
-        const pin = document.createElement("div");
-        pin.className = "pin";
-        pin.style.left = `${clampedX}%`;
-        pin.innerHTML = `
-          <div class="pin-bubble" style="background:${item.color}">${escapeHtml(item.name)}</div>
-          <div class="pin-stem" style="background:${item.color}; height:${stemH}px;"></div>
-        `;
-        stage.appendChild(pin);
-
-        const dot = document.createElement("div");
-        dot.className = "track-dot";
-        dot.style.left = `${item.value}%`;
-        dot.style.background = item.color;
-        track.appendChild(dot);
-      });
-
-      // Tarjeta de Opinión impopular
-      renderUnpopular(sorted, mean, card);
-
-      // Lista ordenada de votos
-      const list = $("reveal-list");
       list.innerHTML = "";
-      sorted.forEach((v) => {
-        const row = document.createElement("div");
-        row.className = "vote-item";
-        row.innerHTML = `
-          <div class="vote-item-left">
-            <span class="dot" style="background:${v.color}"></span>
-            <span>${escapeHtml(v.name)}</span>
-          </div>
-          <span class="vote-score">${v.value}</span>
-        `;
-        list.appendChild(row);
-      });
+
+      if (sorted.length === 0) {
+        $("reveal-mean-text").textContent = "Sin votos";
+        $("unpop-card").classList.add("hidden");
+      } else {
+        const mean = sorted.reduce((acc, v) => acc + v.value, 0) / sorted.length;
+        const meanRound = Math.round(mean);
+        $("reveal-mean-text").textContent = `Media: ${meanRound}`;
+
+        // Línea vertical discontinua de la media del grupo
+        const meanLine = document.createElement("div");
+        meanLine.className = "absolute top-0 bottom-[-14px] border-l-2 border-dashed border-gray-400 pointer-events-none z-0";
+        meanLine.style.left = `${mean}%`;
+        meanLine.innerHTML = `<span class="absolute -top-5 -translate-x-1/2 px-1.5 py-0.5 rounded bg-white text-[10px] font-bold text-gray-500 whitespace-nowrap">Media ${meanRound}</span>`;
+        stage.appendChild(meanLine);
+
+        // Algoritmo anti-solapamiento en filas verticales
+        const rowLastX = [];
+        const MIN_GAP = 21; // separación mínima porcentual en la misma fila
+        const placed = sorted.map((v) => {
+          let row = 0;
+          while (row < rowLastX.length && (v.value - rowLastX[row]) < MIN_GAP) {
+            row++;
+          }
+          rowLastX[row] = v.value;
+          return { ...v, row };
+        });
+
+        const ROW_H = 34;
+        stage.style.height = `${Math.max(1, rowLastX.length) * ROW_H + 18}px`;
+
+        placed.forEach((item) => {
+          const clampedX = Math.max(8, Math.min(92, item.value));
+          const stemH = item.row * ROW_H + 8;
+
+          const pin = document.createElement("div");
+          pin.className = "absolute bottom-0 -translate-x-1/2 flex flex-col items-center z-10";
+          pin.style.left = `${clampedX}%`;
+          pin.innerHTML = `
+            <div class="px-2.5 py-1 rounded-full text-white text-[11px] font-bold whitespace-nowrap max-w-[108px] truncate shadow-sm" style="background:${item.color}">
+              ${escapeHtml(item.name)}
+            </div>
+            <div class="w-0.5 opacity-45 rounded-full" style="background:${item.color}; height:${stemH}px;"></div>
+          `;
+          stage.appendChild(pin);
+
+          const dot = document.createElement("div");
+          dot.className = "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-white shadow-sm z-20";
+          dot.style.left = `${item.value}%`;
+          dot.style.background = item.color;
+          track.appendChild(dot);
+        });
+
+        // Lista ordenada
+        sorted.forEach((v) => {
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-gray-50 text-sm";
+          row.innerHTML = `
+            <div class="flex items-center gap-2 font-semibold text-gray-800 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${v.color}"></span>
+              <span class="truncate">${escapeHtml(v.name)}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-gray-200 text-xs font-extrabold tabular-nums text-gray-900">${v.value}</span>
+          `;
+          list.appendChild(row);
+        });
+
+        // Tarjeta de Opinión Impopular
+        const unpopCard = $("unpop-card");
+        if (!impopularEnabled) {
+          unpopCard.classList.add("hidden");
+        } else {
+          unpopCard.classList.remove("hidden");
+          renderUnpopularCard(sorted, mean, card);
+        }
+      }
 
       // Controles según rol
-      const isGuest = app.mode === "guest";
-      $("btn-next-round").classList.toggle("hidden", isGuest);
-      $("btn-reveal-cat").classList.toggle("hidden", isGuest);
-      $("btn-open-quick-reveal").classList.toggle("hidden", isGuest);
-      $("reveal-guest-wait").classList.toggle("hidden", !isGuest);
+      $("btn-next-round").classList.toggle("hidden", !canControl);
+      $("btn-back-to-lobby").classList.toggle("hidden", !(canControl && isOnline));
+      $("btn-reveal-settings").classList.toggle("hidden", !canControl);
+      $("reveal-guest-wait").classList.toggle("hidden", canControl || !isOnline);
+      $("btn-take-control-reveal").classList.toggle("hidden", canControl || !isOnline);
     }
 
-    function renderUnpopular(sorted, mean, card) {
+    function renderUnpopularCard(sorted, mean, card) {
       const kicker = $("unpop-kicker");
       const title = $("unpop-title");
       const desc = $("unpop-desc");
-      const n = sorted.length;
 
-      if (n === 2) {
+      if (sorted.length === 2) {
         const diff = Math.abs(sorted[1].value - sorted[0].value);
-        kicker.textContent = "Veredicto en pareja";
-        if (diff >= 35) {
-          title.textContent = `¡Choque total! (${diff} pts de diferencia)`;
-          desc.textContent = "Estáis en polos muy distintos. ¡Toca defender vuestra postura!";
+        kicker.textContent = "Sintonía en pareja";
+        if (diff >= 40) {
+          title.textContent = `Choque total (${diff} pts de diferencia)`;
+          desc.textContent = "Estáis en polos opuestos. ¡Toca defender vuestra postura!";
         } else if (diff <= 15) {
-          title.textContent = `Misma onda (solo ${diff} pts de diferencia)`;
+          title.textContent = `Conexión mental (${diff} pts de diferencia)`;
           desc.textContent = "Pensáis prácticamente igual en esta situación.";
         } else {
-          title.textContent = `Contraste interesante (${diff} pts de diferencia)`;
-          desc.textContent = "Hay matices distintos que merecen un buen debate.";
+          title.textContent = `Punto intermedio (${diff} pts de diferencia)`;
+          desc.textContent = "Hay matices distintos que dan para un buen debate.";
         }
         return;
       }
@@ -2664,8 +1938,8 @@ F|Volver a valorar más el cara a cara y lo analógico por puro hartazgo digital
 
       if (maxDist <= 10) {
         kicker.textContent = "Veredicto del grupo";
-        title.textContent = "Consenso total: pensáis casi igual";
-        desc.textContent = "Nadie se ha desmarcado demasiado de la media.";
+        title.textContent = "Consenso casi total";
+        desc.textContent = "Todo el grupo está muy cerca de la media.";
         return;
       }
 
@@ -2675,179 +1949,267 @@ F|Volver a valorar más el cara a cara y lo analógico por puro hartazgo digital
         const o = outliers[0];
         const side = o.value < 50 ? card.left : card.right;
         title.textContent = `${o.name} (${o.value}/100)`;
-        desc.textContent = `Se desmarca ${Math.round(maxDist)} pts de la media hacia «${side}». ¡Te toca defenderlo!`;
+        desc.textContent = `Se aleja ${Math.round(maxDist)} pts de la media hacia «${side}». ¡Te toca defender tu postura!`;
       } else {
         const names = outliers.map((o) => o.name).join(" y ");
         title.textContent = `Empate: ${names}`;
-        desc.textContent = `Se alejan ${Math.round(maxDist)} pts de la media del grupo. ¡A debatir!`;
+        desc.textContent = `Se alejan ${Math.round(maxDist)} pts de la media del grupo. ¡Te toca defender tu postura!`;
       }
     }
 
-    /* =========================================================================
-       INICIALIZACIÓN Y REGISTRO DE LISTENERS (DOMContentLoaded)
-       ========================================================================= */
-    document.addEventListener("DOMContentLoaded", () => {
-      loadStorage();
-      renderSinglePlayers();
-      updateCategoryUI();
+    // =========================================================
+    // MODAL DE AJUSTES RÁPIDOS
+    // =========================================================
+    function openSettingsModal() {
+      const isOnline = state.mode === "online" && state.roomData;
+      const currentCat = isOnline ? (state.roomData.category || "aleatorio") : state.singleCategory;
+      const currentUsed = isOnline ? (state.roomData.usedIndices || {}) : state.singleUsed;
+      const currentImp = isOnline ? (state.roomData.impopularEnabled !== false) : state.singleImpopular;
 
-      // Inicio: 3 modos
-      $("btn-mode-host").addEventListener("click", () => {
-        updateCategoryUI();
-        $("host-status-note").classList.add("hidden");
+      renderCategoryButtons("modal-cat-grid", currentCat, currentUsed, (catId) => {
+        if (isOnline && state.roomRef) {
+          state.roomRef.update({ category: catId });
+        } else {
+          state.singleCategory = catId;
+          saveSingleState();
+        }
+        openSettingsModal();
+      });
+
+      setToggleUI("toggle-modal-impopular", currentImp);
+      $("modal-settings").classList.remove("hidden");
+    }
+
+    // =========================================================
+    // INICIO Y EVENTOS
+    // =========================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      loadLocalState();
+      renderSingleSetup();
+
+      // Mostrar banner de reconexión si había una sala guardada
+      const savedRoom = getActiveRoom();
+      if (savedRoom && savedRoom.length === 4) {
+        $("home-resume-code").textContent = savedRoom;
+        $("home-resume-box").classList.remove("hidden");
+      }
+
+      // Navegación desde Inicio
+      $("btn-go-host").addEventListener("click", () => {
+        $("host-error-box").classList.add("hidden");
+        renderCategoryButtons("host-cat-grid", state.hostCategory, {}, (catId) => {
+          state.hostCategory = catId;
+          $("host-cat-count").textContent = `${getCategoryIndices(catId, {}).length} situaciones`;
+          renderCategoryButtons("host-cat-grid", state.hostCategory, {}, () => {});
+          $("btn-go-host").click();
+        });
+        $("host-cat-count").textContent = `${getCategoryIndices(state.hostCategory, {}).length} situaciones`;
+        setToggleUI("toggle-host-impopular", state.hostImpopular);
         showScreen("screen-host-setup");
       });
-      $("btn-mode-join").addEventListener("click", () => {
-        $("join-status-note").classList.add("hidden");
+
+      $("btn-go-join").addEventListener("click", () => {
+        $("join-error-box").classList.add("hidden");
         showScreen("screen-join");
       });
-      $("btn-mode-single").addEventListener("click", () => {
-        app.mode = "single";
-        renderSinglePlayers();
-        updateCategoryUI();
+
+      $("btn-go-single").addEventListener("click", () => {
+        state.mode = "single";
+        renderSingleSetup();
         showScreen("screen-single-setup");
       });
 
-      // Volver a inicio
-      $("btn-back-from-single").addEventListener("click", () => showScreen("screen-home"));
-      $("btn-back-from-host").addEventListener("click", () => showScreen("screen-home"));
-      $("btn-back-from-join").addEventListener("click", () => showScreen("screen-home"));
-      $("btn-exit-pass").addEventListener("click", () => showScreen("screen-single-setup"));
-      $("btn-leave-lobby").addEventListener("click", () => { resetNetwork(); showScreen("screen-home"); });
-      $("btn-leave-mvote").addEventListener("click", () => { resetNetwork(); showScreen("screen-home"); });
-      $("btn-exit-reveal").addEventListener("click", () => {
-        if (app.mode !== "single") resetNetwork();
+      $("btn-resume-room").addEventListener("click", () => {
+        const code = getActiveRoom();
+        if (code) joinOnlineRoom(code, false);
+      });
+
+      $("btn-dismiss-resume").addEventListener("click", () => {
+        saveActiveRoom("");
+        $("home-resume-box").classList.add("hidden");
+      });
+
+      // Botones volver
+      $("btn-back-host").addEventListener("click", () => showScreen("screen-home"));
+      $("btn-back-join").addEventListener("click", () => showScreen("screen-home"));
+      $("btn-back-single").addEventListener("click", () => showScreen("screen-home"));
+      $("btn-exit-pass").addEventListener("click", () => {
+        renderSingleSetup();
+        showScreen("screen-single-setup");
+      });
+
+      const leaveOnlineToHome = () => {
+        unsubscribeFromRoom(true);
+        $("home-resume-box").classList.add("hidden");
         showScreen("screen-home");
-      });
-
-      // Selectores de categoría (todos sincronizados)
-      document.querySelectorAll(".deck-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          app.category = btn.dataset.cat;
-          saveCategory();
-          updateCategoryUI();
-          if (app.mode === "host") broadcastState();
-        });
-      });
-
-      // 1 Solo Móvil: jugadores y flujo
-      $("btn-add-player").addEventListener("click", () => {
-        if (app.players.length < 10) {
-          app.players.push(`Jugador ${app.players.length + 1}`);
-          savePlayers();
-          renderSinglePlayers();
+      };
+      $("btn-leave-lobby").addEventListener("click", leaveOnlineToHome);
+      $("btn-leave-ovote").addEventListener("click", leaveOnlineToHome);
+      $("btn-exit-reveal").addEventListener("click", () => {
+        if (state.mode === "online") {
+          leaveOnlineToHome();
+        } else {
+          showScreen("screen-home");
         }
       });
 
-      $("btn-start-single").addEventListener("click", () => startSingleRound());
-
-      $("btn-skip-card").addEventListener("click", () => {
-        app.cardIndex = pickCard();
-        app.seen.add(app.cardIndex);
-        saveSeen();
-        updateCategoryUI();
-        renderPassScreen();
-        showToast("Nuevo tema");
+      // Toggles de Opinión Impopular
+      $("toggle-host-impopular").addEventListener("click", () => {
+        state.hostImpopular = !state.hostImpopular;
+        setToggleUI("toggle-host-impopular", state.hostImpopular);
       });
 
-      $("btn-go-vote").addEventListener("click", () => {
-        renderSingleVoteScreen();
+      $("toggle-single-impopular").addEventListener("click", () => {
+        state.singleImpopular = !state.singleImpopular;
+        saveSingleState();
+        setToggleUI("toggle-single-impopular", state.singleImpopular);
+      });
+
+      $("toggle-modal-impopular").addEventListener("click", () => {
+        const isOnline = state.mode === "online" && state.roomData;
+        if (isOnline && state.roomRef) {
+          const next = !(state.roomData.impopularEnabled !== false);
+          state.roomRef.update({ impopularEnabled: next });
+          setToggleUI("toggle-modal-impopular", next);
+        } else {
+          state.singleImpopular = !state.singleImpopular;
+          saveSingleState();
+          setToggleUI("toggle-modal-impopular", state.singleImpopular);
+        }
+      });
+
+      // Acciones Online
+      $("btn-create-room").addEventListener("click", createOnlineRoom);
+      $("btn-join-room").addEventListener("click", () => joinOnlineRoom("", false));
+      $("btn-start-online").addEventListener("click", () => hostLaunchNextOnlineRound(false));
+      $("btn-skip-online").addEventListener("click", () => hostLaunchNextOnlineRound(true));
+      $("btn-submit-ovote").addEventListener("click", submitOnlineVote);
+      $("btn-reveal-online").addEventListener("click", () => {
+        if (state.roomRef) state.roomRef.update({ phase: "revealed" });
+      });
+
+      $("ovote-slider").addEventListener("input", (e) => {
+        $("ovote-value").textContent = e.target.value;
+      });
+
+      $("btn-take-control-lobby").addEventListener("click", takeOnlineControl);
+      $("btn-take-control-vote").addEventListener("click", takeOnlineControl);
+      $("btn-take-control-reveal").addEventListener("click", takeOnlineControl);
+
+      // Botones compartir en lobby
+      $("btn-copy-code").addEventListener("click", () => {
+        copyText(state.roomCode, `Código ${state.roomCode} copiado`);
+      });
+
+      $("btn-copy-link").addEventListener("click", () => {
+        const url = `${window.location.origin}${window.location.pathname}?sala=${state.roomCode}`;
+        copyText(url, "Enlace de sala copiado");
+      });
+
+      $("btn-share-wa").addEventListener("click", () => {
+        const url = `${window.location.origin}${window.location.pathname}?sala=${state.roomCode}`;
+        const text = `Únete a ¿Dónde Pones la Raya? Código: ${state.roomCode} 👉 ${url}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+      });
+
+      // Acciones 1 Solo Móvil
+      $("btn-add-single-player").addEventListener("click", () => {
+        if (state.singlePlayers.length < 10) {
+          state.singlePlayers.push(`Jugador ${state.singlePlayers.length + 1}`);
+          saveSingleState();
+          renderSingleSetup();
+        }
+      });
+
+      $("btn-start-single").addEventListener("click", () => startSingleRound(false));
+      $("btn-skip-single").addEventListener("click", () => {
+        startSingleRound(true);
+        showToast("Nueva situación");
+      });
+
+      $("btn-open-svote").addEventListener("click", () => {
+        renderSingleVote();
         showScreen("screen-single-vote");
       });
 
       $("svote-slider").addEventListener("input", (e) => {
-        $("svote-num").textContent = e.target.value;
+        $("svote-value").textContent = e.target.value;
       });
 
-      $("btn-confirm-single-vote").addEventListener("click", () => {
-        const pIdx = app.turnOrder[app.turnPos];
-        app.votes.push({
-          name: app.players[pIdx],
-          color: COLORS[pIdx % COLORS.length],
+      $("btn-confirm-svote").addEventListener("click", () => {
+        const pIdx = state.singleTurnOrder[state.singleTurnPos];
+        state.singleVotes.push({
+          name: state.singlePlayers[pIdx],
+          color: PLAYER_COLORS[pIdx % PLAYER_COLORS.length],
           value: parseInt($("svote-slider").value, 10)
         });
-        app.turnPos++;
-        if (app.turnPos < app.turnOrder.length) {
-          renderPassScreen();
-          showScreen("screen-pass");
+        state.singleTurnPos++;
+
+        if (state.singleTurnPos < state.singleTurnOrder.length) {
+          renderSinglePass();
+          showScreen("screen-single-pass");
         } else {
-          renderReveal();
+          renderRevealScreen({
+            card: CARDS[state.singleCardIndex],
+            round: state.singleRound,
+            votes: state.singleVotes,
+            impopularEnabled: state.singleImpopular,
+            canControl: true,
+            isOnline: false
+          });
           showScreen("screen-reveal");
         }
       });
 
-      // Varios móviles: Host y Guest
-      $("btn-create-room").addEventListener("click", () => createHostRoom());
-      $("btn-join-room").addEventListener("click", () => joinGuestRoom(false));
-      $("btn-reconnect-lobby").addEventListener("click", () => joinGuestRoom(true));
-      $("btn-reconnect-mvote").addEventListener("click", () => joinGuestRoom(true));
-
-      $("btn-copy-code").addEventListener("click", () => {
-        copyText(net.roomCode, `Código ${net.roomCode} copiado`);
-      });
-      $("btn-copy-link").addEventListener("click", () => {
-        const base = window.location.href.split("?")[0];
-        copyText(`${base}?sala=${net.roomCode}`, "Enlace copiado");
-      });
-      $("btn-share-wa").addEventListener("click", () => {
-        const base = window.location.href.split("?")[0];
-        const url = `${base}?sala=${net.roomCode}`;
-        const text = `Únete a ¿Dónde Pones la Raya? Código: ${net.roomCode} 👉 ${url}`;
-        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
-      });
-
-      $("btn-start-multi").addEventListener("click", () => hostStartRound());
-      $("mvote-slider").addEventListener("input", (e) => {
-        $("mvote-num").textContent = e.target.value;
-      });
-      $("btn-send-mvote").addEventListener("click", () => sendMultiVote());
-      $("btn-reveal-now").addEventListener("click", () => hostRevealRound());
-
-      // Revelación: siguiente ronda y categoría
+      // Siguiente ronda en pantalla de revelación
       $("btn-next-round").addEventListener("click", () => {
-        if (app.mode === "host") hostStartRound();
-        else startSingleRound();
+        if (state.mode === "online") {
+          hostLaunchNextOnlineRound(false);
+        } else {
+          startSingleRound(false);
+        }
+      });
+
+      $("btn-back-to-lobby").addEventListener("click", () => {
+        if (state.roomRef) state.roomRef.update({ phase: "lobby" });
       });
 
       // Modales
-      const modalHow = $("modal-how");
-      const modalQuick = $("modal-quick");
-      const modalReset = $("modal-reset");
+      $("btn-open-how").addEventListener("click", () => $("modal-how").classList.remove("hidden"));
+      $("btn-close-how").addEventListener("click", () => $("modal-how").classList.add("hidden"));
 
-      $("btn-open-how").addEventListener("click", () => modalHow.classList.add("open"));
-      $("btn-close-how").addEventListener("click", () => modalHow.classList.remove("open"));
+      $("btn-lobby-settings").addEventListener("click", openSettingsModal);
+      $("btn-pass-settings").addEventListener("click", openSettingsModal);
+      $("btn-reveal-settings").addEventListener("click", openSettingsModal);
+      $("btn-close-settings").addEventListener("click", () => $("modal-settings").classList.add("hidden"));
 
-      const openQuick = () => { updateCategoryUI(); modalQuick.classList.add("open"); };
-      $("btn-open-quick-pass").addEventListener("click", openQuick);
-      $("btn-open-quick-lobby").addEventListener("click", openQuick);
-      $("btn-open-quick-reveal").addEventListener("click", openQuick);
-      $("btn-reveal-cat").addEventListener("click", openQuick);
-      $("btn-close-quick").addEventListener("click", () => modalQuick.classList.remove("open"));
-
-      $("btn-reset-seen-single").addEventListener("click", () => modalReset.classList.add("open"));
-      $("btn-reset-seen-host").addEventListener("click", () => modalReset.classList.add("open"));
-      $("btn-cancel-reset").addEventListener("click", () => modalReset.classList.remove("open"));
+      $("btn-reset-history").addEventListener("click", () => $("modal-reset").classList.remove("hidden"));
+      $("btn-cancel-reset").addEventListener("click", () => $("modal-reset").classList.add("hidden"));
       $("btn-confirm-reset").addEventListener("click", () => {
-        app.seen.clear();
-        saveSeen();
-        updateCategoryUI();
-        modalReset.classList.remove("open");
-        showToast("Historial reiniciado: 360 situaciones listas");
+        state.singleUsed = {};
+        saveSingleState();
+        renderSingleSetup();
+        $("modal-reset").classList.add("hidden");
+        showToast("Historial reiniciado (360 disponibles)");
       });
 
-      [modalHow, modalQuick, modalReset].forEach((m) => {
-        m.addEventListener("click", (e) => {
-          if (e.target === m) m.classList.remove("open");
+      ["modal-how", "modal-settings", "modal-reset"].forEach((id) => {
+        $(id).addEventListener("click", (e) => {
+          if (e.target.id === id) $(id).classList.add("hidden");
         });
       });
 
-      // Detectar enlace ?sala=XXXX al abrir
+      // Detectar parámetro ?sala=XXXX al abrir
       try {
         const params = new URLSearchParams(window.location.search);
-        const sala = (params.get("sala") || "").trim().toUpperCase();
-        if (sala.length === 4) {
-          $("join-code").value = sala;
-          showScreen("screen-join");
+        const salaParam = (params.get("sala") || "").trim().toUpperCase();
+        if (salaParam.length === 4) {
+          $("join-code-input").value = salaParam;
+          if (savedRoom === salaParam && state.playerName) {
+            joinOnlineRoom(salaParam, true);
+          } else {
+            showScreen("screen-join");
+          }
         }
       } catch (e) {}
     });

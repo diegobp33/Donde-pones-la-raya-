@@ -1,0 +1,3076 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>¿Dónde Pones la Raya?</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    /* =========================================
+       VARIABLES Y ESTILOS BASE (MINIMALISTA)
+       ========================================= */
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --border: #E4E4E7;
+      --border-strong: #D4D4D8;
+      --text-main: #18181B;
+      --text-muted: #71717A;
+      --text-light: #A1A1AA;
+      --accent: #18181B;
+      --accent-hover: #27272A;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --shadow-md: 0 8px 24px -6px rgba(24, 24, 27, 0.07), 0 2px 6px -2px rgba(24, 24, 27, 0.04);
+
+      /* Épocas en tonos pastel suaves */
+      --past-bg: #FEF3C7;
+      --past-text: #B45309;
+      --present-bg: #DBEAFE;
+      --present-text: #1D4ED8;
+      --future-bg: #D1FAE5;
+      --future-text: #047857;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      padding: 16px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Animación suave entre pantallas */
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       CABECERAS Y TIPOGRAFÍA
+       ========================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      min-height: 36px;
+    }
+
+    .brand-mini {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 14px 0 20px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+    }
+
+    .hero p {
+      margin: 6px 0 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* =========================================
+       TARJETAS Y CONTENEDORES
+       ========================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .card-elevated {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 16px;
+    }
+
+    /* =========================================
+       BOTONES E INPUTS
+       ========================================= */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 15px 18px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-secondary:hover {
+      background: #F3F4F6;
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-ghost:hover {
+      background: #F3F4F6;
+      color: var(--text-main);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+    .icon-btn:hover {
+      color: var(--text-main);
+      background: #F3F4F6;
+    }
+
+    /* =========================================
+       GESTIÓN DE JUGADORES
+       ========================================= */
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FAFAFA;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px 6px 12px;
+    }
+
+    .player-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .player-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-main);
+      outline: none;
+      padding: 6px 2px;
+      min-width: 0;
+    }
+    .player-input::placeholder {
+      color: var(--text-light);
+    }
+
+    .btn-remove-player {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      color: var(--text-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    .btn-remove-player:hover {
+      background: #FEE2E2;
+      color: #DC2626;
+    }
+
+    .btn-add-player {
+      width: 100%;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .btn-add-player:hover {
+      border-color: var(--text-main);
+      color: var(--text-main);
+      background: #F9FAFB;
+    }
+
+    /* =========================================
+       SELECTOR DE MAZO Y TOGGLE
+       ========================================= */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .deck-option {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .deck-option.selected {
+      border-color: var(--text-main);
+      background: #F9FAFB;
+      box-shadow: 0 0 0 1px var(--text-main);
+    }
+    .deck-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .deck-count {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .era-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .toggle-info strong {
+      display: block;
+      font-size: 0.93rem;
+      color: var(--text-main);
+    }
+    .toggle-info span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider-toggle {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #E5E7EB;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+    .slider-toggle:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    .switch input:checked + .slider-toggle {
+      background-color: var(--text-main);
+    }
+    .switch input:checked + .slider-toggle:before {
+      transform: translateX(20px);
+    }
+
+    .setup-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .utility-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 4px;
+    }
+
+    /* =========================================
+       TARJETA DE SITUACIÓN Y ETIQUETAS DE ÉPOCA
+       ========================================= */
+    .era-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .era-P { background: var(--past-bg); color: var(--past-text); }
+    .era-A { background: var(--present-bg); color: var(--present-text); }
+    .era-F { background: var(--future-bg); color: var(--future-text); }
+
+    .topic-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .topic-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      color: var(--text-main);
+      margin: 0 0 16px;
+    }
+
+    .extremes-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #F3F4F6;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .extremes-preview span:first-child { text-align: left; flex: 1; }
+    .extremes-preview span:last-child { text-align: right; flex: 1; }
+    .extremes-arrow { color: var(--text-light); font-weight: 400; flex-shrink: 0; }
+
+    /* =========================================
+       PANTALLA DE TRANSICIÓN / PRIVACIDAD
+       ========================================= */
+    .pass-card {
+      text-align: center;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+
+    .player-avatar-lg {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 1.25rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .pass-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .pass-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .progress-pills {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .progress-pill {
+      height: 5px;
+      width: 22px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      transition: background-color 0.2s ease, width 0.2s ease;
+    }
+    .progress-pill.done { background: var(--text-main); }
+    .progress-pill.current { width: 32px; }
+
+    /* =========================================
+       PANTALLA DE VOTO SECRETO (DESLIZADOR)
+       ========================================= */
+    .vote-player-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 0 auto 14px;
+    }
+
+    .slider-zone {
+      padding: 22px 18px 24px;
+    }
+
+    .slider-value-display {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .slider-value-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .slider-value-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .range-wrapper {
+      position: relative;
+      padding: 14px 0;
+    }
+
+    input[type="range"].spectrum-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #E5E7EB 0%, #D1D5DB 50%, #E5E7EB 100%);
+      outline: none;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    input[type="range"].spectrum-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--thumb-color, #111827);
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 3px 12px rgba(17, 24, 39, 0.28);
+      cursor: grab;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].spectrum-slider:active::-webkit-slider-thumb {
+      transform: scale(1.12);
+      cursor: grabbing;
+    }
+    input[type="range"].spectrum-slider::-moz-range-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--thumb-color, #111827);
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 3px 12px rgba(17, 24, 39, 0.28);
+      cursor: grab;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .slider-label-box {
+      flex: 1;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+    .slider-label-box.right {
+      text-align: right;
+    }
+    .slider-label-sub {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-bottom: 2px;
+    }
+
+    /* =========================================
+       PANTALLA DE REVELACIÓN (ESPECTRO + OPINIÓN)
+       ========================================= */
+    .spectrum-stage {
+      position: relative;
+      padding: 16px 6px 10px;
+    }
+
+    .markers-area {
+      position: relative;
+      width: 100%;
+      /* La altura se ajusta dinámicamente según los niveles */
+      min-height: 86px;
+      margin-bottom: 8px;
+    }
+
+    .mean-line-vertical {
+      position: absolute;
+      top: 0;
+      bottom: -16px;
+      width: 0;
+      border-left: 2px dashed #9CA3AF;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .mean-tag {
+      position: absolute;
+      top: -18px;
+      transform: translateX(-50%);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .marker-item {
+      position: absolute;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 2;
+      transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .marker-bubble {
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .marker-stem {
+      width: 2px;
+      opacity: 0.45;
+      border-radius: 2px;
+    }
+
+    .spectrum-track-reveal {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      margin-top: 2px;
+    }
+
+    .track-dot {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      z-index: 3;
+    }
+
+    /* Tarjeta de Opinión Impopular */
+    .highlight-card {
+      background: #F9FAFB;
+      border: 1.5px solid var(--text-main);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .highlight-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .highlight-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .highlight-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Lista compacta de resultados */
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #FAFAFA;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+    }
+    .result-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+    }
+    .result-score {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .reveal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    /* =========================================
+       MODALES Y TOAST (SIN ALERT NI CONFIRM)
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+    }
+
+    .modal-box h3 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .modal-box p {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 14px 0 20px;
+    }
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--text-main);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-text {
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+    .step-text span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================
+       ESTILOS MODO VARIOS MÓVILES (PEERJS)
+       ========================================= */
+    .home-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .mode-card-btn {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 18px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .mode-card-btn:hover {
+      border-color: var(--text-main);
+      background: #FFFFFF;
+    }
+    .mode-card-btn.primary-mode {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .mode-card-btn.primary-mode:hover {
+      background: var(--accent-hover);
+    }
+    .mode-card-btn.primary-mode .mode-desc {
+      color: #D4D4D8;
+    }
+    .mode-title {
+      display: block;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .mode-desc {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .mode-arrow {
+      font-size: 1.2rem;
+      opacity: 0.7;
+      flex-shrink: 0;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .text-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: #FAFAFA;
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .text-input:focus {
+      border-color: var(--text-main);
+      background: #FFFFFF;
+    }
+    .code-input {
+      text-transform: uppercase;
+      letter-spacing: 0.28em;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .room-code-box {
+      text-align: center;
+      padding: 20px 16px;
+      background: #FAFAFA;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+    .room-code-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .room-code-value {
+      font-size: 2.5rem;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: var(--text-main);
+      line-height: 1.1;
+      padding-left: 0.22em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .share-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-share {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-share:hover {
+      background: #F4F4F5;
+    }
+    .btn-share.whatsapp {
+      grid-column: 1 / -1;
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #065F46;
+    }
+    .btn-share.whatsapp:hover {
+      background: #D1FAE5;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #F4F4F5;
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .player-chip.voted {
+      background: #ECFDF5;
+      border-color: #6EE7B7;
+      color: #065F46;
+    }
+    .player-chip .chip-check {
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .status-banner button {
+      background: #92400E;
+      color: #FFFFFF;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .waiting-note {
+      text-align: center;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: #F4F4F5;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- =========================================
+         0. PANTALLA DE INICIO (SELECTOR DE MODO)
+         ========================================= -->
+    <section id="screen-home" class="screen active">
+      <header class="hero" style="padding-top:26px;">
+        <h1>¿Dónde Pones la Raya?</h1>
+        <p>Desliza en secreto. Revela. Debate.</p>
+      </header>
+
+      <div class="home-actions">
+        <button id="btn-go-host" class="mode-card-btn primary-mode" type="button">
+          <div>
+            <span class="mode-title">Crear sala (varios móviles)</span>
+            <span class="mode-desc">Genera un código de 4 letras para jugar a la vez (2–10)</span>
+          </div>
+          <span class="mode-arrow">→</span>
+        </button>
+
+        <button id="btn-go-join" class="mode-card-btn" type="button">
+          <div>
+            <span class="mode-title">Unirse con código</span>
+            <span class="mode-desc">Entra desde tu móvil a una sala ya creada</span>
+          </div>
+          <span class="mode-arrow">→</span>
+        </button>
+
+        <button id="btn-go-single" class="mode-card-btn" type="button">
+          <div>
+            <span class="mode-title">Jugar en 1 solo móvil</span>
+            <span class="mode-desc">Pasando el teléfono por turnos, 100% sin conexión</span>
+          </div>
+          <span class="mode-arrow">→</span>
+        </button>
+      </div>
+
+      <div class="card" style="margin-top:20px; text-align:center; padding:14px;">
+        <span style="font-size:0.82rem; color:var(--text-muted);">
+          <strong>360 situaciones</strong> de Pasado, Actualidad y Futuro · Sin cuentas ni servidores
+        </span>
+      </div>
+
+      <div class="setup-footer">
+        <div class="utility-links" style="justify-content:center;">
+          <button id="btn-how-to-play-home" class="btn-ghost" type="button">¿Cómo se juega?</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         0B. CREAR SALA (CONFIGURACIÓN ANFITRIÓN)
+         ========================================= -->
+    <section id="screen-host-setup" class="screen">
+      <div class="top-bar">
+        <button class="btn-ghost" id="btn-back-home-host" type="button">← Inicio</button>
+        <div class="brand-mini">Crear sala</div>
+        <div style="width:60px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="host-name-input">Tu nombre</label>
+          <input id="host-name-input" class="text-input" type="text" maxlength="18" placeholder="Ej. Laura" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">
+          <span>Categoría inicial</span>
+          <span id="host-remaining-label"></span>
+        </div>
+        <div class="deck-grid" id="host-deck-grid">
+          <button type="button" class="deck-option selected" data-hdeck="ALL">
+            <span class="deck-title">🎲 Aleatorio</span>
+            <span class="deck-count" id="hcount-ALL">360 disponibles</span>
+          </button>
+          <button type="button" class="deck-option" data-hdeck="P">
+            <span class="deck-title"><span class="era-dot" style="background:#B45309"></span> Pasado</span>
+            <span class="deck-count" id="hcount-P">120 disponibles</span>
+          </button>
+          <button type="button" class="deck-option" data-hdeck="A">
+            <span class="deck-title"><span class="era-dot" style="background:#1D4ED8"></span> Actualidad</span>
+            <span class="deck-count" id="hcount-A">120 disponibles</span>
+          </button>
+          <button type="button" class="deck-option" data-hdeck="F">
+            <span class="deck-title"><span class="era-dot" style="background:#047857"></span> Futuro</span>
+            <span class="deck-count" id="hcount-F">120 disponibles</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <strong>Opinión impopular</strong>
+            <span>Destaca a quien más se desmarca del grupo</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="host-toggle-unpopular" checked />
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="setup-footer">
+        <button id="btn-create-room" class="btn-primary" type="button">Abrir sala y generar código</button>
+        <div class="utility-links" style="justify-content:center;">
+          <button id="btn-reset-seen-host" class="btn-ghost" type="button">Reiniciar historial visto</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         0C. UNIRSE CON CÓDIGO (INVITADO)
+         ========================================= -->
+    <section id="screen-join" class="screen">
+      <div class="top-bar">
+        <button class="btn-ghost" id="btn-back-home-join" type="button">← Inicio</button>
+        <div class="brand-mini">Unirse a sala</div>
+        <div style="width:60px;"></div>
+      </div>
+
+      <div class="card-elevated">
+        <div class="field-group">
+          <label class="field-label" for="join-name-input">Tu nombre</label>
+          <input id="join-name-input" class="text-input" type="text" maxlength="18" placeholder="Ej. Carlos" />
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="join-code-input">Código de sala (4 letras)</label>
+          <input id="join-code-input" class="text-input code-input" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" />
+        </div>
+      </div>
+
+      <div id="join-status-msg" class="waiting-note hidden" style="margin-bottom:14px;"></div>
+
+      <div class="setup-footer">
+        <button id="btn-join-room" class="btn-primary" type="button">Entrar en la sala</button>
+      </div>
+    </section>
+
+    <!-- =========================================
+         0D. SALA DE ESPERA (LOBBY MULTIDISPOSITIVO)
+         ========================================= -->
+    <section id="screen-lobby" class="screen">
+      <div class="top-bar">
+        <button class="btn-ghost" id="btn-leave-lobby" type="button">← Salir</button>
+        <div class="brand-mini" id="lobby-role-badge">Sala en vivo</div>
+        <div style="width:52px;"></div>
+      </div>
+
+      <div id="lobby-reconnect-banner" class="status-banner hidden">
+        <span>Conexión interrumpida</span>
+        <button id="btn-reconnect-lobby" type="button">Reconectar</button>
+      </div>
+
+      <div class="card-elevated">
+        <div class="room-code-box">
+          <div class="room-code-label">Código de la sala</div>
+          <div id="lobby-code-display" class="room-code-value">----</div>
+        </div>
+
+        <div id="lobby-share-controls" class="share-grid">
+          <button id="btn-copy-code" class="btn-share" type="button">📋 Copiar código</button>
+          <button id="btn-copy-link" class="btn-share" type="button">🔗 Copiar enlace</button>
+          <button id="btn-share-wa" class="btn-share whatsapp" type="button">💬 Compartir por WhatsApp</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">
+          <span>Jugadores conectados</span>
+          <span id="lobby-players-count">1 / 10</span>
+        </div>
+        <div id="lobby-players-chips" class="chips-wrap"></div>
+      </div>
+
+      <div class="setup-footer">
+        <button id="btn-host-start-multi" class="btn-primary hidden" type="button">Empezar partida</button>
+        <div id="guest-lobby-wait" class="waiting-note hidden">
+          Esperando a que el anfitrión inicie la partida...
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         0E. VOTACIÓN SIMULTÁNEA (VARIOS MÓVILES)
+         ========================================= -->
+    <section id="screen-multi-vote" class="screen">
+      <div class="top-bar">
+        <button class="btn-ghost" id="btn-leave-multi-vote" type="button">← Salir</button>
+        <div class="brand-mini">Sala <span id="mvote-room-code">----</span></div>
+        <span id="mvote-era-badge" class="era-badge era-A">Actualidad</span>
+      </div>
+
+      <div id="mvote-reconnect-banner" class="status-banner hidden">
+        <span>Reconectando con la sala...</span>
+        <button id="btn-reconnect-vote" type="button">Reintentar</button>
+      </div>
+
+      <div class="card-elevated">
+        <p id="mvote-topic-text" class="topic-text" style="margin-bottom:0; font-size:1.15rem;"></p>
+      </div>
+
+      <div class="card slider-zone">
+        <div class="slider-value-display">
+          <div id="mvote-slider-num" class="slider-value-num">50</div>
+          <div id="mvote-slider-hint" class="slider-value-hint">Desliza en secreto y fija tu voto</div>
+        </div>
+
+        <div class="range-wrapper">
+          <input type="range" id="mvote-slider" class="spectrum-slider" min="0" max="100" value="50" />
+        </div>
+
+        <div class="slider-labels">
+          <div class="slider-label-box">
+            <span class="slider-label-sub">0</span>
+            <span id="mvote-left-label"></span>
+          </div>
+          <div class="slider-label-box right">
+            <span class="slider-label-sub">100</span>
+            <span id="mvote-right-label"></span>
+          </div>
+        </div>
+
+        <button id="btn-lock-multi-vote" class="btn-primary" type="button" style="margin-top:18px;">
+          Fijar mi voto
+        </button>
+      </div>
+
+      <div class="card" style="padding:14px;">
+        <div class="section-label" style="margin-bottom:8px;">
+          <span>Estado de la ronda</span>
+          <span id="mvote-ready-count">0 de 0 listos</span>
+        </div>
+        <div id="mvote-status-chips" class="chips-wrap"></div>
+      </div>
+
+      <div id="mvote-host-controls" class="setup-footer hidden">
+        <button id="btn-host-reveal-now" class="btn-secondary" type="button">Revelar ahora</button>
+      </div>
+    </section>
+
+    <!-- =========================================
+         1. PANTALLA DE CONFIGURACIÓN (1 SOLO MÓVIL)
+         ========================================= -->
+    <section id="screen-setup" class="screen">
+      <div class="top-bar">
+        <button class="btn-ghost" id="btn-back-home-single" type="button">← Inicio</button>
+        <div class="brand-mini">1 solo móvil</div>
+        <div style="width:60px;"></div>
+      </div>
+
+      <!-- Jugadores -->
+      <div class="card">
+        <div class="section-label">
+          <span>Jugadores (2–10)</span>
+          <span id="player-count-badge">3 jugadores</span>
+        </div>
+        <div id="players-list" class="players-list"></div>
+        <button id="btn-add-player" class="btn-add-player" type="button">+ Añadir jugador</button>
+      </div>
+
+      <!-- Selector de mazo -->
+      <div class="card">
+        <div class="section-label">
+          <span>Mazo de situaciones</span>
+          <span id="total-remaining-label"></span>
+        </div>
+        <div class="deck-grid" id="deck-grid">
+          <button type="button" class="deck-option selected" data-deck="ALL">
+            <span class="deck-title">🎲 Aleatorio</span>
+            <span class="deck-count" id="count-ALL">360 disponibles</span>
+          </button>
+          <button type="button" class="deck-option" data-deck="P">
+            <span class="deck-title"><span class="era-dot" style="background:#B45309"></span> Pasado</span>
+            <span class="deck-count" id="count-P">120 disponibles</span>
+          </button>
+          <button type="button" class="deck-option" data-deck="A">
+            <span class="deck-title"><span class="era-dot" style="background:#1D4ED8"></span> Actualidad</span>
+            <span class="deck-count" id="count-A">120 disponibles</span>
+          </button>
+          <button type="button" class="deck-option" data-deck="F">
+            <span class="deck-title"><span class="era-dot" style="background:#047857"></span> Futuro</span>
+            <span class="deck-count" id="count-F">120 disponibles</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Toggle Opinión Impopular -->
+      <div class="card">
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <strong>Opinión impopular</strong>
+            <span>Destaca automáticamente a quien más se desmarca del grupo</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-unpopular" checked />
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="setup-footer">
+        <button id="btn-start-game" class="btn-primary" type="button">Empezar partida</button>
+        <div class="utility-links">
+          <button id="btn-how-to-play" class="btn-ghost" type="button">¿Cómo se juega?</button>
+          <button id="btn-reset-seen" class="btn-ghost" type="button">Reiniciar mazo visto</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         2. PANTALLA DE TRANSICIÓN / PRIVACIDAD
+         ========================================= -->
+    <section id="screen-pass" class="screen">
+      <div class="top-bar">
+        <div class="brand-mini">¿Dónde Pones la Raya?</div>
+        <div style="display:flex; gap:6px;">
+          <button class="icon-btn" id="btn-quick-deck-pass" title="Cambiar mazo" type="button">⚙️</button>
+          <button class="icon-btn" id="btn-back-setup-pass" title="Ir a inicio" type="button">✕</button>
+        </div>
+      </div>
+
+      <div class="card-elevated">
+        <div class="topic-header">
+          <span id="pass-era-badge" class="era-badge era-A">Actualidad</span>
+          <button id="btn-change-topic" class="btn-ghost" type="button" style="padding:4px 8px; font-size:0.8rem;">↻ Cambiar tema</button>
+        </div>
+        <p id="pass-topic-text" class="topic-text"></p>
+        <div class="extremes-preview">
+          <span id="pass-left-text"></span>
+          <span class="extremes-arrow">↔</span>
+          <span id="pass-right-text"></span>
+        </div>
+      </div>
+
+      <div id="pass-progress-pills" class="progress-pills"></div>
+
+      <div class="card pass-card">
+        <div id="pass-avatar" class="player-avatar-lg">J</div>
+        <p class="pass-subtitle">Pasa el móvil a</p>
+        <h2 id="pass-player-name" class="pass-name">Jugador 1</h2>
+        <button id="btn-ready-vote" class="btn-primary" type="button" style="margin-top:6px;">
+          Soy Jugador 1, votar en secreto
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================
+         3. PANTALLA DE VOTO SECRETO
+         ========================================= -->
+    <section id="screen-vote" class="screen">
+      <div class="top-bar">
+        <div class="brand-mini">Voto secreto</div>
+        <span id="vote-era-badge" class="era-badge era-A">Actualidad</span>
+      </div>
+
+      <div style="text-align:center;">
+        <div class="vote-player-banner">
+          <span id="vote-player-dot" class="player-dot"></span>
+          <span id="vote-player-name">Jugador 1</span>
+        </div>
+      </div>
+
+      <div class="card-elevated">
+        <p id="vote-topic-text" class="topic-text" style="margin-bottom:0; font-size:1.15rem;"></p>
+      </div>
+
+      <div class="card slider-zone" style="margin-top:auto; margin-bottom:auto;">
+        <div class="slider-value-display">
+          <div id="slider-num" class="slider-value-num">50</div>
+          <div class="slider-value-hint">Desliza para situar tu postura</div>
+        </div>
+
+        <div class="range-wrapper">
+          <input type="range" id="vote-slider" class="spectrum-slider" min="0" max="100" value="50" />
+        </div>
+
+        <div class="slider-labels">
+          <div class="slider-label-box">
+            <span class="slider-label-sub">0</span>
+            <span id="vote-left-label"></span>
+          </div>
+          <div class="slider-label-box right">
+            <span class="slider-label-sub">100</span>
+            <span id="vote-right-label"></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:auto; padding-top:12px;">
+        <button id="btn-confirm-vote" class="btn-primary" type="button">Confirmar voto</button>
+      </div>
+    </section>
+
+    <!-- =========================================
+         4. PANTALLA DE REVELACIÓN Y DEBATE
+         ========================================= -->
+    <section id="screen-reveal" class="screen">
+      <div class="top-bar">
+        <div class="brand-mini">Resultados</div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="reveal-era-badge" class="era-badge era-A">Actualidad</span>
+          <button class="icon-btn" id="btn-quick-deck-reveal" title="Cambiar mazo" type="button">⚙️</button>
+        </div>
+      </div>
+
+      <div class="card-elevated">
+        <p id="reveal-topic-text" class="topic-text" style="font-size:1.12rem; margin-bottom:14px;"></p>
+
+        <!-- Espectro visual con marcadores escalonados -->
+        <div class="spectrum-stage">
+          <div id="markers-area" class="markers-area"></div>
+          <div id="spectrum-track-reveal" class="spectrum-track-reveal"></div>
+          <div class="slider-labels" style="margin-top:10px;">
+            <div class="slider-label-box" style="font-size:0.78rem;">
+              <span id="reveal-left-label"></span>
+            </div>
+            <div class="slider-label-box right" style="font-size:0.78rem;">
+              <span id="reveal-right-label"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta Opinión Impopular / Consenso -->
+      <div id="highlight-card" class="highlight-card hidden">
+        <span id="highlight-kicker" class="highlight-kicker"></span>
+        <span id="highlight-title" class="highlight-title"></span>
+        <span id="highlight-desc" class="highlight-desc"></span>
+      </div>
+
+      <!-- Lista compacta ordenada de izquierda a derecha -->
+      <div class="card" style="padding:14px;">
+        <div class="section-label" style="margin-bottom:8px;">
+          <span>De izquierda a derecha</span>
+          <span id="reveal-mean-text">Media: 50</span>
+        </div>
+        <div id="results-list" class="results-list"></div>
+      </div>
+
+      <div class="reveal-actions">
+        <button id="btn-next-round" class="btn-primary" type="button">Siguiente situación →</button>
+        <button id="btn-open-settings" class="btn-secondary" type="button">Ajustes / Cambiar mazo</button>
+        <div id="guest-reveal-wait" class="waiting-note hidden">
+          Esperando a que el anfitrión saque la siguiente situación...
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- =========================================
+       MODAL: ¿CÓMO SE JUEGA?
+       ========================================= -->
+  <div id="modal-how" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>¿Cómo se juega?</h3>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-text">
+            <strong>Leed la situación en voz alta</strong>
+            <span>Cada tarjeta plantea un tema de Pasado, Actualidad o Futuro con dos extremos opuestos.</span>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-text">
+            <strong>Deslizad en secreto</strong>
+            <span>Pasad el móvil por turnos. Cada persona marca su postura de 0 a 100 sin que nadie mire.</span>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-text">
+            <strong>Revelad y debatid</strong>
+            <span>Todos los puntos aparecen a la vez. Sin puntuación ni final: la gracia está en descubrir quién se desmarca.</span>
+          </div>
+        </div>
+      </div>
+      <button id="btn-close-how" class="btn-primary" type="button">¡Entendido!</button>
+    </div>
+  </div>
+
+  <!-- =========================================
+       MODAL: REINICIAR MAZO VISTO
+       ========================================= -->
+  <div id="modal-reset" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>¿Reiniciar mazo visto?</h3>
+      <p>Se borrará el registro de situaciones ya jugadas para que vuelvan a estar disponibles las 360 tarjetas.</p>
+      <div class="modal-actions">
+        <button id="btn-cancel-reset" class="btn-secondary" type="button">Cancelar</button>
+        <button id="btn-confirm-reset" class="btn-primary" type="button">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       MODAL: CAMBIO RÁPIDO DE MAZO / OPCIÓN
+       ========================================= -->
+  <div id="modal-quick" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>Ajustes rápidos</h3>
+      <p style="margin-bottom:12px;">Cambia el mazo para las siguientes rondas sin perder a los jugadores ni el historial.</p>
+      <div class="deck-grid" id="quick-deck-grid" style="margin-bottom:16px;">
+        <button type="button" class="deck-option" data-qdeck="ALL">
+          <span class="deck-title">🎲 Aleatorio</span>
+          <span class="deck-count" id="qcount-ALL"></span>
+        </button>
+        <button type="button" class="deck-option" data-qdeck="P">
+          <span class="deck-title"><span class="era-dot" style="background:#B45309"></span> Pasado</span>
+          <span class="deck-count" id="qcount-P"></span>
+        </button>
+        <button type="button" class="deck-option" data-qdeck="A">
+          <span class="deck-title"><span class="era-dot" style="background:#1D4ED8"></span> Actualidad</span>
+          <span class="deck-count" id="qcount-A"></span>
+        </button>
+        <button type="button" class="deck-option" data-qdeck="F">
+          <span class="deck-title"><span class="era-dot" style="background:#047857"></span> Futuro</span>
+          <span class="deck-count" id="qcount-F"></span>
+        </button>
+      </div>
+
+      <div class="toggle-row" style="padding:10px 0; border-top:1px solid var(--border);">
+        <div class="toggle-info">
+          <strong>Opinión impopular</strong>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="quick-toggle-unpopular" checked />
+          <span class="slider-toggle"></span>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-close-quick" class="btn-primary" type="button">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =========================================================================
+       BASE DE DATOS COMPLETA: 360 SITUACIONES (120 Pasado, 120 Actualidad, 120 Futuro)
+       Formato: [epoca, tema, extremoIzq, extremoDer]
+       ========================================================================= */
+    const CARDS = [
+      ["P","Llamar al teléfono fijo de un amigo y que conteste su padre","Terror puro","Escuela de vida"],
+      ["P","Ir al videoclub un viernes por la noche a elegir película","Magia irrepetible","Pérdida de tiempo"],
+      ["P","Grabar canciones de la radio en casete esperando a que no hable el locutor","Arte artesanal","Sufrimiento innecesario"],
+      ["P","El Messenger (MSN) y mandar zumbidos sin parar","Obra maestra","Qué pesadilla"],
+      ["P","Revelar un carrete de 24 fotos sin saber si salías con los ojos cerrados","Encanto puro","Estafa emocional"],
+      ["P","Quedar a una hora exacta sin móvil para avisar si llegabas tarde","Respeto real","Ansiedad pura"],
+      ["P","Los pantalones de tiro ultrabajo de los años 2000","Que vuelvan ya","Delito estético"],
+      ["P","Jugar en la calle hasta que te llamaban a gritos desde la ventana","Infancia de oro","Lo idealizamos demasiado"],
+      ["P","Las enciclopedias de 20 tomos ocupando todo el salón","Prestigio cultural","Trastos inútiles"],
+      ["P","Bajar una canción durante horas en eMule/Ares y que fuera un archivo falso","Recuerdo entrañable","Trauma juvenil"],
+      ["P","El ruido del módem de 56k al conectarse a Internet","Sinfonía retro","Tortura sonora"],
+      ["P","La televisión cuando solo había 5 o 6 canales para elegir","Unía a la gente","Qué aburrimiento"],
+      ["P","Escribir cartas a mano y mandarlas por correo postal","Romántico total","Lento e impráctico"],
+      ["P","Viajar en coche en agosto sin aire acondicionado","Forjaba carácter","Infierno sobre ruedas"],
+      ["P","La música de los años 80","Imposible de superar","Sobrevaloradísima"],
+      ["P","El Nokia 3310 y el juego de la serpiente","Perfección tecnológica","Pura nostalgia barata"],
+      ["P","Que se pudiera fumar dentro de bares, aviones y restaurantes","Tenía su rollo cinematográfico","Qué locura vivimos"],
+      ["P","Memorizar los números de teléfono de todos tus amigos","Gimnasia mental","Dato basura en el cerebro"],
+      ["P","Las hombreras gigantes y los cardados ochenteros","Icono fashion","Mejor quemar las fotos"],
+      ["P","Pasar veranos enteros en el pueblo sin WiFi","El paraíso","Aburrimiento mortal"],
+      ["P","Usar mapas de carreteras en papel imposibles de volver a doblar","Aventura auténtica","Causa de divorcios"],
+      ["P","Esperar una semana entera para ver el siguiente capítulo de tu serie","Le daba emoción","Insoportable"],
+      ["P","Comprar politonos y fondos de pantalla por SMS","Joyas de nuestra era","El mayor timo legal"],
+      ["P","La estética general de los años 90","El pico de la humanidad","Horrible vista hoy"],
+      ["P","Ir al banco en persona con cartilla para cualquier gestión","Trato humano","Burocracia medieval"],
+      ["P","Los videojuegos antiguos sin guardado automático ni tutoriales","Juegos de verdad","Diseño cruel"],
+      ["P","Las bodas de antes de 300 invitados y banquetes de seis horas","Fiestón mítico","Secuestro social"],
+      ["P","Tuenti, Fotolog y MySpace","Redes sociales perfectas","Vergüenza ajena máxima"],
+      ["P","Llevar un Discman que saltaba la canción al mínimo bache","Estilo insuperable","Cacharro desesperante"],
+      ["P","La comida de los comedores escolares de antes","Enseñaba a comer de todo","Trauma culinario"],
+      ["P","Los relojes Casio con calculadora incorporada","Elegancia geek","Antimorbo total"],
+      ["P","Las revistas juveniles con tests de personalidad y pósters","Biblia generacional","Basura entrañable"],
+      ["P","La idea de que \"cualquier tiempo pasado fue mejor\"","Totalmente cierto","Puro filtro nostálgico"],
+      ["P","Soplar el cartucho de la consola para que funcionara","Ciencia infalible","Ritual absurdo"],
+      ["P","Los cibercafés para jugar en red con amigos","Templo sagrado","Olor a sudor y cables"],
+      ["P","Volar en avión antes de las aerolíneas low-cost","Lujo y glamour","Solo para ricos"],
+      ["P","Tener una sola televisión en casa y pelear por el mando","Convivencia real","Guerra civil diaria"],
+      ["P","Los despertadores de campana que sonaban como una alarma de incendios","Eficacia 100%","Crimen contra la salud"],
+      ["P","Grabar películas de la tele en VHS pausando los anuncios","Habilidad maestra","Trabajo esclavo"],
+      ["P","El reguetón antiguo (2004-2010)","Clásico cultural","Envejeció fatal"],
+      ["P","Las cabinas telefónicas en cada esquina","Salvavidas urbano","Nido de gérmenes"],
+      ["P","Coleccionar cromos y tazos en el patio del colegio","Economía pura","Ludopatía infantil"],
+      ["P","Los libros de \"Elige tu propia aventura\"","Genialidad absoluta","Hacía trampa dejando el dedo"],
+      ["P","Salir de fiesta sin que nadie grabara vídeos con el móvil","Libertad total","Misma locura, menos pruebas"],
+      ["P","Los pantalones pirata y las camisetas superpuestas","Comodidad suprema","Crimen visual"],
+      ["P","Consultar las Páginas Amarillas para buscar un profesional","Orden y paz","Prehistoria total"],
+      ["P","Programas clásicos de televisión tipo Grand Prix o Humor Amarillo","Televisión de oro","Hoy sería impensable"],
+      ["P","Presentarse en casa de un amigo sin avisar antes","Cercanía preciosa","Invasión ilegal"],
+      ["P","Las cintas familiares grabadas por un padre con zoom excesivo","Tesoro sentimental","Somnífero instantáneo"],
+      ["P","El sonido de las máquinas de escribir mecánicas","Placer relajante","Dolor de cabeza"],
+      ["P","Llevar siempre monedas sueltas y billetes en la cartera","Control del gasto","Qué incomodidad"],
+      ["P","Los primeros emoticonos escritos con símbolos como :-P o xD","Tenían alma","Imposibles de leer"],
+      ["P","Las clases obligatorias de mecanografía o caligrafía","Súper útiles","Pérdida de horas"],
+      ["P","El cine mudo en blanco y negro","Arte eterno","Me duermo en 5 minutos"],
+      ["P","Tomar el sol sin crema protectora en los 80 y 90","Sobrevivimos de milagro","Inconsciencia absoluta"],
+      ["P","Los bares antiguos con serrín en el suelo y servilletas tiradas","Autenticidad pura","Insalubre total"],
+      ["P","Regalar un CD grabado con tus canciones favoritas","Declaración de amor","Cutrez adorable"],
+      ["P","Los catálogos de juguetes en papel antes de Navidad","Ilusión máxima","Consumismo nivel dios"],
+      ["P","Las películas de acción exageradas de los 80 y 90","Cine puro","Ridículas hoy"],
+      ["P","Vivir sin notificaciones constantes en el bolsillo","Paz mental envidiable","Desconexión agobiante"],
+      ["P","Cambiar la cinta del walkman dándole la vuelta con un bolígrafo Bic","Ingeniería pura","Desesperación total"],
+      ["P","Leer el teletexto para ver la programación, el tiempo o los resultados de fútbol","El primer Internet","Imposible de entender"],
+      ["P","Las fundas de ganchillo encima de la televisión o del rollo de papel higiénico","Arte de abuela","Terror decorativo"],
+      ["P","Escribir SMS abreviando palabras como \"xq\", \"tb\" y \"k tl\" para no pasarte de 160 caracteres","Poesía moderna","Destruyó nuestra ortografía"],
+      ["P","Los salones recreativos con máquinas de monedas de 25 pesetas o 1 euro","El paraíso social","Agujero negro de paga"],
+      ["P","Cuidar un Tamagotchi como si fuera un ser vivo real","Responsabilidad sana","Ansiedad pixelada"],
+      ["P","Las fotos de comunión o boda con filtros difuminados y poses mirando al infinito","Obras de museo","Para esconderlas bajo llave"],
+      ["P","Usar el diccionario en papel y buscar palabra por palabra en orden alfabético","Aprendías de verdad","Eternidad absurda"],
+      ["P","Los pantalones campana que barrían todos los charcos de la calle","Estilo supremo","Asquerosos con lluvia"],
+      ["P","Las llamadas perdidas de dos tonos para avisar \"ya llegué a casa\"","Ahorro brillante","Tacañería extrema"],
+      ["P","Los veranos con canciones de baile coreografiado tipo Aserejé o La Macarena","Alegría colectiva","Tortura repetitiva"],
+      ["P","Ir a revelar fotos y llevarte el sobre lleno de sorpresas una semana después","Emoción única","Mitad borrosas, dinero tirado"],
+      ["P","Los ordenadores beige enormes con pantalla de tubo que pesaban 20 kilos","Indestructibles","Horribles y lentísimos"],
+      ["P","Los programas de radio nocturnos donde la gente llamaba a contar sus secretos","Magia íntima","Qué vergüenza ajena"],
+      ["P","Las colecciones de fascículos de kiosco que nunca nadie terminaba","Ilusión semanal","Estafa legalizada"],
+      ["P","Llevar el coche lleno de cintas de casete o una funda gigante de CDs en la guantera","DJ de carretera","Caos peligroso"],
+      ["P","Las películas infantiles de los 80 y 90 con escenas bastante traumáticas","Nos hicieron fuertes","Necesitábamos terapia"],
+      ["P","Hacer trabajos del colegio recortando fotos de revistas y pegándolas en cartulina","Creatividad real","Pérdida de tiempo"],
+      ["P","Los tonos polifónicos que sonaban fatal en los primeros móviles","Himnos de época","Dolor de oídos"],
+      ["P","Que los domingos estuviera absolutamente todo cerrado","Descanso sagrado","Aburrimiento absoluto"],
+      ["P","Tener que sintonizar la radio girando la ruedecita hasta quitar la estática","Ritual precioso","Paciencia al límite"],
+      ["P","Las fiestas de cumpleaños infantiles en casa con sándwiches de Nocilla y gusanitos","Infinitamente mejores","Las de ahora molan más"],
+      ["P","Los móviles con antena extensible o tapa que cerrabas de golpe al enfadarte","El mejor gesto de la historia","Cacharros frágiles"],
+      ["P","La moda del pelo engominado con pinchos o mechas rubias en la nuca","Éramos guapísimos","Delito penal"],
+      ["P","Aprender inglés traduciendo las letras de canciones que venían en el libreto del CD","Método infalible","Cantábamos cualquier invento"],
+      ["P","Ir al cine con sesión continua y poder entrar a mitad de la película","Libertad maravillosa","Sin sentido ninguno"],
+      ["P","Las guías de viajes impresas de 500 páginas tipo Lonely Planet","Biblia viajera","Ladrillo innecesario"],
+      ["P","Las pesetas o monedas antiguas frente al euro","Todo era más barato","Cuentas imposibles"],
+      ["P","Usar el ratón de ordenador con bola abajo y tener que limpiarle las pelusas","Mantenimiento zen","Qué asco daba"],
+      ["P","Enviar postales desde las vacaciones que llegaban cuando ya habías vuelto","Detalle precioso","Inútil pero mono"],
+      ["P","Los anuncios largos y pegadizos de televisión de los años 90","Cultura popular","Igual de pesados que hoy"],
+      ["P","Llevar agenda escolar llena de dedicatorias, pegatinas y letras de canciones","Reliquia emocional","Cringe puro al releerla"],
+      ["P","Hacer autostop para viajar barato por Europa","Espíritu libre","Imprudencia total"],
+      ["P","Jugar a la consola con amigos en pantalla dividida en el mismo sofá","Nada lo supera","No se veía ni un píxel"],
+      ["P","Las sobremesas eternas viendo documentales de animales después de comer","El mejor somnífero","Aburrimiento estatal"],
+      ["P","Los peinados con diadema de tela gigante o pinzas de mariposa","Estética icónica","Qué horror"],
+      ["P","Que no existiera el GPS y hubiera que preguntar por la ventanilla a señores en la calle","Conexión humana","Te mandaban siempre al revés"],
+      ["P","Las cartas en cadena que amenazaban con siete años de mala suerte si no las reenviabas","Risa inocente","Psicosis colectiva"],
+      ["P","Los muebles enormes de madera oscura ocupando toda la pared del salón","Calidad para toda la vida","Agobio visual"],
+      ["P","Quedarte en casa esperando a que te llamaran al fijo porque no tenías buzón de voz","Emoción romántica","Prisión doméstica"],
+      ["P","Las fundas de bolitas de madera en los asientos del coche","Masaje divino","Tortura de taxista"],
+      ["P","Los despertadores radio-cassette con números rojos gigantes","Diseño inmortal","Luz cegadora"],
+      ["P","La época en que las series de televisión tenían 24 capítulos por temporada","Daban mucho juego","La mitad era relleno"],
+      ["P","Pintar la casa con gotelé en todas las paredes","Clásico indestructible","Tragedia arquitectónica"],
+      ["P","Llevar billetes de avión en papel que si perdías no podías volar","Recuerdo físico bonito","Estrés innecesario"],
+      ["P","Las excursiones escolares en autobús cantando sin parar durante cuatro horas","Recuerdos imborrables","Pobre conductor"],
+      ["P","Los chicles que perdían el sabor a los diez segundos pero traían calcomanía","Valían cada céntimo","Puro plástico"],
+      ["P","Ver el fútbol o la Fórmula 1 sin estadísticas, drones ni cuarenta repeticiones","Más puro","Hoy es mil veces mejor"],
+      ["P","El sonido del timbre escolar o de los recreos sin móviles","Socialización real","Misma selva, menos pantallas"],
+      ["P","Las cámaras de fotos desechables de cartón en bodas y excursiones","Magia analógica","Solo salían dedos y oscuridad"],
+      ["P","Tener que apuntar las citas y cumpleaños en una libreta de papel","Lo recordabas mejor","Se te olvidaba todo"],
+      ["P","El cine de videoclub de serie B de los 80 y 90","Joya de culto","Infumable"],
+      ["P","Los teléfonos fijos con cable en espiral que se enredaba siempre","Enredarlo daba paz","Un nudo imposible"],
+      ["P","Escuchar un disco entero de principio a fin sin saltarte ninguna canción","Respeto al artista","Con tres buenas bastaba"],
+      ["P","Las zapaterías donde te medían el pie con calma y te sacaban diez cajas","Servicio de lujo","Qué pereza"],
+      ["P","El fenómeno de los clubes de fans con revistas y cartas físicas","Pasión sana","Igual de intenso que hoy"],
+      ["P","Usar el \"Tipp-Ex\" líquido con pincel que tardaba media hora en secarse","Olor adictivo","Dejaba pegotes horribles"],
+      ["P","Los veranos viendo la vuelta ciclista por la tarde con las persianas bajadas","Pura paz","El concepto de aburrimiento"],
+      ["P","Esperar horas en la cola de una tienda física para comprar entradas de concierto","Parte de la experiencia","Masoquismo puro"],
+      ["P","Los álbumes de fotos familiares gigantes que había que enseñar a cada visita","Tradición entrañable","Compromiso incómodo"],
+      ["A","Los audios de WhatsApp de más de 3 minutos","Pódcast de un amigo","Falta de respeto"],
+      ["A","El teletrabajo 100% desde casa","El mayor avance laboral","Aislamiento disfrazado"],
+      ["A","Contestar mensajes de WhatsApp con un solo pulgar arriba (👍)","Práctico y directo","Pasivo-agresivo total"],
+      ["A","Hacerle fotos a la comida antes de empezar a comer","Recuerdo inofensivo","Insoportable"],
+      ["A","Pagar cinco suscripciones de streaming al mismo tiempo","Merece la pena","Nos han timado"],
+      ["A","Ver series o vídeos a velocidad 1.5x o 2x","Eficiencia inteligente","Sacrilegio cultural"],
+      ["A","Las aplicaciones de citas (Tinder, Bumble, Hinge)","Herramienta genial","Supermercado emocional"],
+      ["A","Ver vídeos en el transporte público sin auriculares","Me da igual si es bajito","Multa inmediata"],
+      ["A","El brunch de domingo a precio de mariscada","Planazo moderno","Desayuno caro con postureo"],
+      ["A","Dejar un mensaje en \"visto\" y responder dos días después","Límite sano","Mala educación"],
+      ["A","Pedir comida a domicilio viviendo a dos calles del restaurante","Comodidad merecida","Pereza extrema"],
+      ["A","Los grupos de WhatsApp de vecinos o padres del colegio","Información útil","El infierno en la Tierra"],
+      ["A","Cancelar un plan a última hora porque te da pereza salir","Autocuidado necesario","Traición imperdonable"],
+      ["A","Los influencers que graban su rutina diaria minuto a minuto","Entretenimiento ligero","Decadencia social"],
+      ["A","Comprar casi todo online en vez de ir a tiendas físicas","Ahorro de vida","Matando los barrios"],
+      ["A","Hacer videollamadas caminando por la calle con el altavoz puesto","Normalísimo hoy","Cero vergüenza"],
+      ["A","El boom del pádel y los clubes de running","Vida sana y social","Secta moderna"],
+      ["A","Usar IA para redactar mensajes personales o excusas","Recurso brillante","Falsedad robótica"],
+      ["A","Las bodas \"solo adultos\" (sin niños)","Derecho de los novios","Decisión fría"],
+      ["A","Llevar el móvil siempre en silencio y sin vibración","Supervivencia mental","Imposible localizarte"],
+      ["A","Los restaurantes donde la carta solo existe en código QR","Higiénico y cómodo","Dadme un papel, por favor"],
+      ["A","Viajar a un destino solo para sacarte la foto famosa de Instagram","Cada uno disfruta como quiere","Tristísimo"],
+      ["A","Compartir tu ubicación en tiempo real con pareja o amigos","Seguridad y confianza","Control tóxico"],
+      ["A","Los pódcasts sobre absolutamente cualquier tema imaginable","Edad de oro del audio","Demasiada gente con micrófono"],
+      ["A","Dormir en habitaciones separadas siendo pareja","Secreto del éxito","Principio del fin"],
+      ["A","Combinar zapatillas deportivas con traje o vestido elegante","Comodidad estilosa","Abominación estética"],
+      ["A","Poner decoración y música navideña el 1 de noviembre","Alegría anticipada","Prohibido antes de diciembre"],
+      ["A","Los menús degustación de 15 platos diminutos","Experiencia artística","Salgo con hambre y pobre"],
+      ["A","Tener 14.000 correos sin leer en la bandeja de entrada","No pasa nada","Psicopatía leve"],
+      ["A","Grabar un concierto entero con el móvil en alto","Quieren guardarlo","Arruinan la vista a todos"],
+      ["A","Llevar decenas de tatuajes pequeños y sueltos por el cuerpo","Quedan genial","Parece una libreta escolar"],
+      ["A","Desactivar el \"doble check azul\" y la última hora de conexión","Privacidad básica","Algo ocultas"],
+      ["A","La semana laboral de cuatro días","Urgente ya","Inviable en muchos sectores"],
+      ["A","El café de especialidad a 4 euros con leche de avena","Placer diario","Timo moderno"],
+      ["A","Mirar reseñas de Google antes de entrar a cualquier bar","Imprescindible","Mata la espontaneidad"],
+      ["A","Ver películas en la pantalla del móvil","Superpráctico","Delito cinematográfico"],
+      ["A","Los reality shows y programas de salseo","Placer culpable TOP","Destruyen neuronas"],
+      ["A","Tratar a una mascota exactamente como a un hijo humano","Amor incondicional","Se nos está yendo de las manos"],
+      ["A","Comprar ropa de segunda mano en apps como Vinted","Sostenible y listo","Me da reparo"],
+      ["A","Ver películas dobladas frente a versión original con subtítulos","Doblaje siempre","VOSE o nada"],
+      ["A","Hacer \"ghosting\" después de una o dos citas","Se sobreentiende","Cobardía absoluta"],
+      ["A","Los patinetes eléctricos por el centro de la ciudad","Movilidad inteligente","Peligro público"],
+      ["A","Ir al gimnasio a las 6 de la mañana","Disciplina admirable","Locura innecesaria"],
+      ["A","Pagar absolutamente todo con el móvil o el reloj","Cero problemas","Dependencia peligrosa"],
+      ["A","Hacer spoilers de una serie 48 horas después del estreno","Quien avisa no es traidor","Hay que esperar un mes"],
+      ["A","Las escapadas exprés de 36 horas en avión a otra capital","Exprimir la vida","Agotador e insostenible"],
+      ["A","Cenar a las 19:30 estilo europeo frente a cenar a las 22:00","Saludable y lógico","Antinatural total"],
+      ["A","La pizza con piña","Delicia incomprendida","Crimen gastronómico"],
+      ["A","Hacer deporte escuchando audiolibros en vez de música","Productividad top","¿Cómo te motivas así?"],
+      ["A","Tener a tu jefe en tus redes sociales personales","Buen rollo","Nunca jamás"],
+      ["A","Celebrar Halloween con más entusiasmo que las fiestas locales","Es divertidísimo","Moda importada sin sentido"],
+      ["A","Pagar más de 150 euros por una entrada de concierto","Experiencia única","Una estafa normalizada"],
+      ["A","Llevar calcetines blancos altos con chanclas","Tendencia cómoda","Guiri nivel máximo"],
+      ["A","Coger una llamada de un número desconocido","Por si es importante","Jamás en la vida"],
+      ["A","Los pisos turísticos en centros históricos","Facilitan viajar","Destruyen las ciudades"],
+      ["A","Contar rupturas y dramas amorosos en TikTok a desconocidos","Catarsis divertida","Falta de filtro total"],
+      ["A","Echarse la siesta todos los días","Derecho constitucional","Me despierta de mal humor"],
+      ["A","Las cajas de autopago en los supermercados","Rápido y sin charlas","Me hacen trabajar gratis"],
+      ["A","Gastar más dinero en restaurantes que en el hotel al viajar","Prioridad absoluta","Con un bocadillo me vale"],
+      ["A","Controlar tu sueño y estrés con un reloj inteligente cada día","Útil para cuidarse","Obsesión innecesaria"],
+      ["A","Responder a una llamada con un WhatsApp de \"¿Qué pasa?\" sin descolgar","Mi modus operandi","Coge el teléfono, cobarde"],
+      ["A","Poner el móvil boca abajo sobre la mesa cuando estás con alguien","Señal de respeto","Algo raro ocultas"],
+      ["A","Las bodas modernas con neones, fotomatón 360 y coreografías ensayadas","Superdivertidas","Todas son idénticas"],
+      ["A","Usar la freidora de aire (Airfryer) para absolutamente cualquier receta","Invento del siglo","Es un horno pequeño y ya"],
+      ["A","Pagar extra para embarcar primero en el avión","Dinero bien gastado","Salimos todos a la misma hora"],
+      ["A","Escuchar notas de voz aceleradas a 1.5x o 2x","Supervivencia pura","Falta de paciencia"],
+      ["A","Stalkear el Instagram de alguien antes de conocerlo en persona","Investigación básica","Un poco creepy"],
+      ["A","Aplaudir cuando aterriza el avión","Alegría inocente","Vergüenza ajena instantánea"],
+      ["A","Ponerte música con auriculares mientras haces la compra en el súper","Mi momento zen","Desconexión antisocial"],
+      ["A","Los restaurantes donde tienes que reservar con dos meses de antelación","Si es bueno, merece la pena","Ni aunque cocine un ángel"],
+      ["A","Hacer videollamadas de trabajo con la cámara siempre apagada","Derecho humano","Falta de profesionalidad"],
+      ["A","Los menús de cafetería con nombres en inglés innecesarios (bowl, iced latte, cookie)","Suena moderno","Postureo ridículo"],
+      ["A","Celebrar el \"gender reveal\" (revelación de sexo del bebé) con humo y fuegos","Ilusión bonita","Exageración absoluta"],
+      ["A","Leer libros en Kindle/e-book en vez de en papel","Mil veces más cómodo","Le falta el alma y el olor"],
+      ["A","Bloquear a tu ex en todas las redes sociales nada más romper","Salud mental","Inmadurez"],
+      ["A","Dividir la cuenta de una cena al céntimo con Bizum según lo que comió cada uno","Justo y transparente","Rata nivel experto"],
+      ["A","Llevar una botella térmica gigante de un litro a todas partes","Hidratación top","Parece una pesa de gimnasio"],
+      ["A","Tener que crear una cuenta y contraseña hasta para ver un folleto online","Es lo que hay","Debería ser ilegal"],
+      ["A","Ver partidos o series mientras miras el móvil al mismo tiempo (segunda pantalla)","Multitarea normal","No disfrutas ni una cosa ni otra"],
+      ["A","Los vuelos nocturnos a las 5 de la mañana por ahorrarte 40 euros","Chollo inteligente","Destroza el viaje entero"],
+      ["A","Subir fotos de tus hijos menores a cuentas públicas de redes sociales","Orgullo de padres","Peligro y falta de privacidad"],
+      ["A","Llevar el perro a restaurantes, centros comerciales y cafeterías","Me encanta verlos","No deberían entrar en todas partes"],
+      ["A","Regalar dinero por Bizum en cumpleaños en lugar de pensar un regalo físico","Práctico, aciertas seguro","Frío y sin esfuerzo"],
+      ["A","Los vídeos de \"unboxing\" o gente limpiando su casa en TikTok","Relajación hipnótica","Pérdida total de tiempo"],
+      ["A","Hacer \"trabajo desde cualquier lugar\" viajando como nómada digital","Vida soñada","Ni trabajas bien ni descansas"],
+      ["A","Usar ChatGPT o IA como psicólogo o consejero personal","Ayuda sorprendentemente bien","Peligroso y solitario"],
+      ["A","Dejar propina en sitios de autoservicio donde te lo sugieren en la pantalla","Si atienden bien, sí","Chantaje importado"],
+      ["A","Las despedidas de soltero/a de fin de semana entero en otra ciudad con disfraces","Risas aseguradas","Gasto y tortura"],
+      ["A","Comer de táper en la oficina todos los días frente a comer de menú fuera","Ahorro y salud","Un poco triste"],
+      ["A","Los grupos de amigos que nunca se ponen de acuerdo para quedar en el chat","Normal, todos estamos liados","Falta de ganas real"],
+      ["A","Pagar por que te limpien la casa una vez a la semana si puedes permitírtelo","La mejor inversión","Prefiero hacerlo yo"],
+      ["A","Ver vídeos de cocina gourmet mientras cenas un sándwich frío","Placer estético","Autotortura culinaria"],
+      ["A","Tener la galería del móvil con 30.000 fotos que jamás vuelves a mirar","Memoria segura","Diógenes digital"],
+      ["A","Los gimnasios llenos de trípodes grabando entrenamientos","Cada uno a lo suyo","Deberían prohibirlos"],
+      ["A","Preguntar el signo del zodiaco para juzgar si alguien te cae bien","Juego divertido","Tontería supina"],
+      ["A","Las ofertas del Black Friday que duran todo el mes de noviembre","Aprovecho a tope","Engaño comercial puro"],
+      ["A","Llevar chándal arreglado para salir a cenar o ir a trabajar","Comodidad inteligente","Dejadez moderna"],
+      ["A","Las reuniones de trabajo que podrían haber sido un correo de dos líneas","A veces sirven para conectar","Robo de tiempo vital"],
+      ["A","Hacer listas en Spotify para cada estado de ánimo específico","Arte moderno","Demasiado tiempo libre"],
+      ["A","Pedir cita por app para absolutamente todo (médico, peluquería, banco)","Bendición absoluta","Te excluye si no sabes usarla"],
+      ["A","Cambiar de móvil cada dos años aunque el antiguo siga funcionando bien","Me gusta estar al día","Consumismo absurdo"],
+      ["A","Salir a cenar o ir al cine completamente solo","Lujo de libertad","Me daría cosa"],
+      ["A","Contestar correos del trabajo fuera de horario \"solo por quitármelo de encima\"","Me da paz mental","Normaliza la explotación"],
+      ["A","Las canciones actuales de dos minutos diseñadas para viralizarse en 15 segundos","Directas al grano","Música desechable"],
+      ["A","El auge de los bares de cerveza artesanal con 20 tipos de IPA","Cultura cervecera","Dame una caña normal"],
+      ["A","Usar filtros de belleza en casi todas las fotos que subes a redes","Autoestima ligera","Distorsión peligrosa"],
+      ["A","Las escapadas a cabañas perdidas con jacuzzi para \"desconectar\"","Planazo de 10","Carísimo para aburrirse"],
+      ["A","Dormir con el móvil cargando al lado de la almohada","Imprescindible como alarma","Vicio malsano"],
+      ["A","Los pisos minúsculos reformados estilo nórdico a precio de mansión","Monísimos y prácticos","Estafa inmobiliaria"],
+      ["A","Ir de festival de música de tres días durmiendo en tienda de campaña","Experiencia obligatoria","Ni pagándome voy ya"],
+      ["A","Publicar tus entrenamientos de Strava cada vez que sales a correr","Motiva al grupo","Presumir innecesariamente"],
+      ["A","Los documentales de \"true crime\" antes de irte a dormir","Enganchan muchísimo","Pesadillas aseguradas"],
+      ["A","Devolver ropa comprada online después de usarla una noche con la etiqueta escondida","Picaresca comprensible","Caradura total"],
+      ["A","Poner luces LED de colores en la habitación o detrás del televisor","Ambiente increíble","Parece una discoteca cutre"],
+      ["A","Escribir mensajes largos de diez párrafos en WhatsApp en vez de llamar","Así ordenas tus ideas","Mándame un resumen"],
+      ["A","Los hoteles \"todo incluido\" con pulsera sin salir del resort en una semana","Descanso absoluto","Eso no es viajar"],
+      ["A","Comer hamburguesas smash gigantes imposibles de morder sin mancharte","Delicia brutal","Moda incómoda"],
+      ["A","Guardar cientos de recetas y rutinas en \"Guardados\" de Instagram sin hacer jamás ninguna","Optimismo sano","Autoengaño diario"],
+      ["A","Discutir con desconocidos en los comentarios de redes sociales","Desahogo entretenido","Pérdida total de neuronas"],
+      ["A","El \"tardeo\" (salir de copas a las 17:00 y estar en casa a medianoche)","El mejor invento adulto","Le quita la magia a la noche"],
+      ["F","Tener una pareja sentimental que sea una inteligencia artificial","El futuro del amor","Distopía tristísima"],
+      ["F","Implantarte un chip cerebral para aprender idiomas al instante","Me apunto el primero","Ni loco me abren la cabeza"],
+      ["F","Sustituir a todos los conductores por coches 100% autónomos","Carreteras más seguras","Qué miedo soltar el volante"],
+      ["F","Vivir 150 años con buena salud gracias a la biotecnología","Sueño cumplido","Demasiado tiempo aquí"],
+      ["F","Ir de vacaciones una semana a un hotel en la Luna o Marte","Experiencia de la vida","Claustrofobia carísima"],
+      ["F","Comer carne de laboratorio o proteína de insectos a diario","Solución lógica","No paso por ahí"],
+      ["F","Tener un robot humanoide en casa que limpie y cocine","Lo compro mañana","Me daría mal rollo por la noche"],
+      ["F","Que desaparezca el dinero en efectivo para siempre","Todo más limpio","Control absoluto"],
+      ["F","Que una IA actúe como juez imparcial en los tribunales","Más justo y rápido","Peligrosísimo"],
+      ["F","Subir tu conciencia a la nube para vivir digitalmente tras morir","Inmortalidad genial","Pesadilla de ciencia ficción"],
+      ["F","Elegir genéticamente rasgos de tus hijos antes de nacer","Evitar enfermedades","Jugar a ser dioses"],
+      ["F","Sustituir a los profesores por tutores de IA personalizados","Educación a medida","Perdemos lo humano"],
+      ["F","Pagar por borrar recuerdos concretos de tu memoria","Alivio terapéutico","Destruye quién eres"],
+      ["F","Ir a conciertos de artistas fallecidos en formato holograma realista","Homenaje increíble","Explotación macabra"],
+      ["F","Trabajar en oficinas virtuales con gafas de realidad aumentada","Futuro cómodo","Dolor de cabeza y aislamiento"],
+      ["F","Que tu médico de cabecera sea una IA que diagnostica al instante","Menos errores","Necesito un humano delante"],
+      ["F","Traducir en tiempo real los ladridos o maullidos de tu mascota","Mi mayor sueño","Mejor no saber qué opina de mí"],
+      ["F","Que las películas se generen a la carta según tu estado de ánimo","Entretenimiento infinito","Adiós al arte común"],
+      ["F","Ciudades completamente sin coches privados","Paraíso urbano","Imposible moverse bien"],
+      ["F","Clonar a tu mascota cuando fallece","Amor eterno","No es sano ni ético"],
+      ["F","Una renta básica universal porque los robots hagan casi todo el trabajo","Libertad creativa","Pérdida de propósito"],
+      ["F","Saber con exactitud científica el día y la causa de tu muerte","Así me organizo","Me arruinaría la vida"],
+      ["F","Viajar en cápsulas supersónicas que crucen el océano en 1 hora","El mundo en la mano","Qué vértigo"],
+      ["F","Una liga deportiva oficial para atletas mejorados con prótesis biónicas","Espectáculo brutal","Desvirtúa el deporte"],
+      ["F","Gafas inteligentes que te muestran el nombre y datos de cada persona que miras","Adiós a olvidar nombres","Fin de la privacidad"],
+      ["F","Grabar tus sueños mientras duermes y verlos al despertar","Cine nocturno gratis","Qué vergüenza si se filtran"],
+      ["F","Prohibir los vuelos cortos en avión por el cambio climático","Medida necesaria","Exagerado e incómodo"],
+      ["F","Vivir en ciudades flotantes construidas en el océano","Aventura futurista","Mareo y peligro"],
+      ["F","Crear avatares digitales de familiares fallecidos para charlar con ellos","Consuelo bonito","Impide superar el duelo"],
+      ["F","Sustituir las comidas entre semana por batidos nutricionales completos","Ahorro de tiempo","Quitarle la gracia a vivir"],
+      ["F","Alquilar habilidades durante 24 horas (tocar el piano o pilotar un avión)","Fantasía total","Quita el mérito al esfuerzo"],
+      ["F","Que un algoritmo te asigne a tu pareja ideal con 99% de compatibilidad","Ahorra sufrimiento","Adiós a la magia"],
+      ["F","Invertir miles de millones en colonizar otro planeta","Plan B necesario","Arreglemos primero este"],
+      ["F","Anuncios gigantes proyectados en el cielo nocturno con drones","Marketing espectacular","Crimen contra el cielo"],
+      ["F","Pausar tu envejecimiento físico a los 30 años para siempre","Dónde hay que firmar","Desequilibrio social brutal"],
+      ["F","Que los actores e influencers famosos sean 100% personajes virtuales","Nunca envejecen ni fallan","Vacío y artificial"],
+      ["F","Viajar al pasado una hora solo como observador invisible","Mejor que cualquier libro","Demasiado tentador"],
+      ["F","Que tu casa inteligente decida sola la temperatura, la luz y la compra","Comodidad suprema","No me fío de mi nevera"],
+      ["F","Compartir tus recuerdos como si fueran vídeos en redes sociales","Conexión brutal","Invasión mental total"],
+      ["F","Exigir un \"carnet de ciudadanía digital\" para poder usar Internet","Frenaría el odio","Censura peligrosa"],
+      ["F","Robots cuidadores atendiendo residencias de mayores","Ayuda imprescindible","Triste y frío"],
+      ["F","Controlar el clima artificialmente para que no llueva en vacaciones","Por fin buen tiempo","Desastre ecológico seguro"],
+      ["F","Que toda la educación escolar sea online desde casa","Flexible y seguro","Los niños necesitan patio"],
+      ["F","Ropa inteligente que cambia de color y diseño desde el móvil","Fin de los armarios","Se te queda sin batería la camisa"],
+      ["F","Confirmar mañana mismo que existe vida inteligente extraterrestre","La mejor noticia de la historia","Pánico mundial"],
+      ["F","Tener un clon de IA que asista por ti a las reuniones aburridas","El paraíso laboral","Nadie escuchará a nadie"],
+      ["F","Poder hibernar varios meses para saltarte el invierno o una mala racha","Superpoder útil","Escapar de la vida"],
+      ["F","Que desaparezcan los libros en papel y solo queden formatos digitales","Ecológico y ligero","Tragedia cultural"],
+      ["F","Pagar más impuestos a cambio de transporte, vivienda y ocio gratuitos","Sociedad ideal","No funcionaría bien"],
+      ["F","Una máquina que elimine la necesidad de dormir sin dañar la salud","Días de 24 horas útiles","Dormir es el mejor placer"],
+      ["F","Sustituir mascotas vivas en pisos pequeños por mascotas robot hiperrealistas","Sin alergias ni paseos","Jamás tendrá alma"],
+      ["F","Votar directamente cada semana las leyes del país desde el móvil","Democracia real","Caos populista"],
+      ["F","Un detector de mentiras infalible integrado en el teléfono","Adiós a las estafas","Rompería todas las relaciones"],
+      ["F","Teletransportarte al instante, pero con un 1% de probabilidad de llegar desnudo","Asumo el riesgo","Prefiero el tren"],
+      ["F","Vivir conciertos y partidos en realidad virtual desde el sofá","Primera fila barata","Sin ambiente no es lo mismo"],
+      ["F","Una pastilla segura que te permita comer lo que quieras sin engordar","Invento del siglo","Seguro que tiene trampa"],
+      ["F","Que las noticias las redacten y presenten únicamente inteligencias artificiales","Menos sesgo humano","Fácil de manipular"],
+      ["F","Vivir en ciudades subterráneas para evitar el calor extremo","Adaptación inteligente","Depresión sin sol"],
+      ["F","Hablar cinco minutos con tu \"yo\" de hace 15 años","Le arreglaría la vida","Miedo a cambiar mi presente"],
+      ["F","Que desaparezca la jubilación porque vivamos y trabajemos hasta los 90","Mantenerse activo","Ni en broma, quiero descansar"],
+      ["F","Alquilar un cuerpo robot a distancia para hacer turismo en otro país desde el sofá","Viajar sin jet lag","No se siente real"],
+      ["F","Imprimir tu propia comida en casa con una impresora 3D alimentaria","Práctico y sin fregar","Plástico comestible"],
+      ["F","Un traductor simultáneo en el oído que elimine para siempre la necesidad de estudiar idiomas","Uniría al mundo","Mataría la riqueza cultural"],
+      ["F","Coches voladores circulando sobre tu barrio todos los días","Ciencia ficción cumplida","Ruido y accidentes cayendo del cielo"],
+      ["F","Un sistema de \"puntuación ciudadana\" que premie el civismo con descuentos","Todo iría más limpio","Dictadura distópica"],
+      ["F","Resucitar especies extintas como mamuts o dinosaurios en parques reales","Maravilla científica","¿No habéis visto las películas?"],
+      ["F","Que las bodas y funerales se celebren en mundos virtuales con invitados de todo el planeta","Inclusivo y barato","Frialdad absoluta"],
+      ["F","Lentes de contacto inteligentes que graban todo lo que ves automáticamente","Memoria perfecta","Pesadilla de vigilancia"],
+      ["F","Sustituir a los árbitros humanos del deporte 100% por inteligencia artificial","Adiós polémicas","El error es parte de la gracia"],
+      ["F","Tener derecho legal a \"reiniciar tu identidad digital\" de cero cada diez años","Segunda oportunidad sana","Caos de fraudes"],
+      ["F","Que los tatuajes sean pantallas flexibles que puedes cambiar o apagar cuando quieras","Genialidad estética","Pierde todo el sentido"],
+      ["F","Viajes en tren submarino cruzando el Atlántico en un día","Alucinante","Claustrofobia extrema"],
+      ["F","Una app que te avise con 95% de precisión si tu pareja actual acabará rompiendo contigo","Ahorra años perdidos","Profecía autocumplida"],
+      ["F","Robots camareros atendiendo absolutamente todos los bares y restaurantes","Rápido y sin errores","Adiós al alma del bar"],
+      ["F","Que puedas heredar la memoria y recuerdos grabados de tus abuelos","Legado precioso","Demasiada información íntima"],
+      ["F","Casas modulares que se desmontan y se trasladan de ciudad cuando cambias de trabajo","Libertad total","Nunca echarías raíces"],
+      ["F","Que los gobiernos sean asesorados por una superinteligencia sin ideología","Decisiones racionales","¿Quién programa esa IA?"],
+      ["F","Aprender mientras duermes mediante estimulación neuronal nocturna","Superpoder definitivo","Dejadme descansar el cerebro"],
+      ["F","Parques naturales artificiales bajo cúpulas climatizadas con clima perfecto todo el año","Comodidad brutal","Naturaleza de mentira"],
+      ["F","Un seguro médico que ajusta tu cuota cada día según lo que comes y caminas","Incentiva cuidarse","Control abusivo"],
+      ["F","Que exista un idioma mundial único además de las lenguas locales","Paz y eficiencia","Homogeneización triste"],
+      ["F","Mascotas diseñadas genéticamente para que vivan 40 años y no suelten pelo","Sueño cumplido","Crueldad caprichosa"],
+      ["F","Comprar terrenos, casas y ropa exclusiva que solo existen en el metaverso","Economía del futuro","Vender humo caro"],
+      ["F","Que los sueños puedan conectarse en modo multijugador con amigos o tu pareja","Plan nocturno increíble","Quiero mi mente en privado"],
+      ["F","Prohibir la propiedad privada de coches y usar solo flotas compartidas autónomas","Ciudades más limpias","Adiós a mi independencia"],
+      ["F","Un algoritmo escolar que decida a los 14 años para qué profesión tienes más talento","Menos frustración","Mata la vocación y la libertad"],
+      ["F","Drones repartidores zumbando sobre las ventanas entregando paquetes en 10 minutos","Magia logística","Cielo lleno de mosquitos gigantes"],
+      ["F","Implantes biónicos opcionales para ver en la oscuridad o correr el doble de rápido","Evolución increíble","Desigualdad entre ricos y pobres"],
+      ["F","Que el trabajo manual y artesanal valga diez veces más que el trabajo intelectual","Justicia poética","Economía rara"],
+      ["F","Sustituir los zoos tradicionales por zoos 100% holográficos hiperrealistas","Ética y espectáculo","No impresiona igual"],
+      ["F","Poder pausar tus emociones negativas durante unas horas con un botón","Alivio increíble","Nos volvería insensibles"],
+      ["F","Que la música más escuchada del planeta la compongan inteligencias artificiales","Si suena bien, la bailo","Sin alma humana no vale"],
+      ["F","Restaurantes donde no comes, sino que te conectan sensores que simulan el sabor sin calorías","El paraíso dietético","Tristísimo y raro"],
+      ["F","Que la mayoría de la población viva en pueblos pequeños gracias a la hiperconectividad","El mejor futuro posible","La gente siempre querrá ciudad"],
+      ["F","Votar el futuro de una serie o película en directo mientras se está emitiendo","Interactividad brutal","La masa tiene mal gusto"],
+      ["F","Cuidadores virtuales que vigilen a los niños pequeños mediante cámaras e IA","Ayuda útil para padres","Jamás dejaría a un niño así"],
+      ["F","Alquilar tu propia cara y voz a marcas para anuncios generados por IA a cambio de dinero","Ingresos pasivos fáciles","Pierdes el control de tu imagen"],
+      ["F","Que desaparezcan las contraseñas y todo funcione con tu ADN o escaneo de iris","Cero olvidos","Si te hackean, estás perdido"],
+      ["F","Pagar por vivir experiencias simuladas imposibles (volar, bucear en lava) con sensación real","Mejor que un parque temático","Adicción peligrosa"],
+      ["F","Una jornada laboral de 20 horas semanales cobrando lo mismo gracias a la automatización","Meta de la humanidad","Utopía ingenua"],
+      ["F","Que los coches viejos de gasolina solo puedan conducirse en circuitos cerrados","Lógico por el planeta","Pena para los amantes del motor"],
+      ["F","Un botón físico en tu móvil que bloquee todas las redes e Internet durante 24 horas sin poder desactivarlo","Lo necesito ya","Pánico si surge una emergencia"],
+      ["F","Que los libros de historia del futuro incluyan memes y capturas de WhatsApp","Reflejo real de la época","Qué vergüenza dejar esto"],
+      ["F","Turismo en el fondo del océano en hoteles sumergidos a mil metros","Espectáculo irrepetible","Pesadilla acuática"],
+      ["F","Que puedas donar recuerdos felices a personas con depresión","El gesto más bonito posible","Demasiado invasivo"],
+      ["F","Que desaparezcan los colegios separados por edad y se agrupe a los niños por intereses","Revolución educativa","Caos social"],
+      ["F","Supermercados sin pasillos donde entras, dices tu menú y un brazo robótico te da la bolsa","Cero pérdida de tiempo","Me gusta mirar y antojarme"],
+      ["F","Un filtro mental en gafas AR que pixelé en tiempo real a la gente que te cae mal","Paz visual inmediata","Nivel Black Mirror extremo"],
+      ["F","Que el dinero físico sea una pieza de coleccionista que solo se vea en museos","Evolución natural","Perdemos libertad básica"],
+      ["F","Elegir la personalidad y el tono de humor de todos tus electrodomésticos","Divertidísimo","No quiero que mi tostadora haga chistes"],
+      ["F","Tener un \"gemelo digital\" médico para probar medicamentos en él antes que en tu cuerpo","Avance brutal","Un poco inquietante"],
+      ["F","Que la semana tenga tres días de fin de semana obligatorios por ley","Felicidad mundial","Me aburriría el domingo"],
+      ["F","Poder recibir una notificación real cuando alguien está hablando de ti en ese momento","Curiosidad máxima","Paranoia garantizada"],
+      ["F","Que los humanos nazcan en úteros artificiales para evitar riesgos en el embarazo","Seguridad médica","Rompe un vínculo natural"],
+      ["F","Vacaciones de \"desconexión tecnológica total\" en zonas donde esté prohibido llevar pantalla","El nuevo lujo","No aguanto ni dos días"],
+      ["F","Que los robots tengan derechos legales si desarrollan conciencia propia","Ética elemental","Son máquinas, punto"],
+      ["F","Un armario que lava, plancha y dobla la ropa automáticamente en diez minutos","Pago lo que cueste","Seguro que se rompe al mes"],
+      ["F","Que puedas probar durante una semana cómo sería vivir la vida de otra profesión","Experiencia brutal","Volver a lo tuyo dolería"],
+      ["F","Ver el estreno de una película directamente proyectada en tu cerebro sin pantalla","Inmersión total","Me da miedo que metan anuncios"],
+      ["F","Volver a valorar más el cara a cara y lo analógico por puro hartazgo digital","Va a pasar seguro","Nunca soltaremos las pantallas"]
+    ];
+
+    /* =========================================================================
+       CONSTANTES, COLORES Y ESTADO GLOBAL
+       ========================================================================= */
+    const PLAYER_COLORS = [
+      "#2563EB", // Azul
+      "#E11D48", // Carmesí
+      "#059669", // Esmeralda
+      "#D97706", // Ámbar
+      "#7C3AED", // Violeta
+      "#0891B2", // Cian
+      "#EA580C", // Naranja
+      "#DB2777", // Fucsia
+      "#4F46E5", // Índigo
+      "#0F766E"  // Verde azulado
+    ];
+
+    const ERA_NAMES = {
+      P: "Pasado",
+      A: "Actualidad",
+      F: "Futuro"
+    };
+
+    const STORAGE_KEYS = {
+      PLAYERS: "dplr_players_v1",
+      SEEN: "dplr_seen_ids_v1",
+      DECK: "dplr_deck_v1",
+      UNPOPULAR: "dplr_unpopular_v1",
+      MY_NAME: "dplr_my_name_v1"
+    };
+
+    const ROOM_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    const PEER_PREFIX = "dplraya-2026-";
+    const PEER_CONFIG = {
+      config: {
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" }
+        ]
+      }
+    };
+
+    const state = {
+      mode: "single", // "single" | "host" | "guest"
+      players: ["Jugador 1", "Jugador 2", "Jugador 3"],
+      deck: "ALL", // "ALL", "P", "A", "F"
+      unpopularEnabled: true,
+      seenIds: new Set(),
+      // Estado de la ronda actual (modo 1 móvil)
+      roundCount: 0,
+      startPlayerOffset: 0,
+      currentCardIndex: null,
+      turnOrder: [],
+      currentTurnPos: 0,
+      votes: [] // { playerIndex, name, color, value }
+    };
+
+    // Estado específico de PeerJS (varios móviles)
+    const net = {
+      peer: null,
+      roomCode: "",
+      myId: "",
+      myName: "",
+      // Solo Host
+      conns: new Map(), // peerId -> DataConnection
+      roomPlayers: [], // [{ id, name, color }]
+      secretVotes: new Map(), // playerId -> number
+      phase: "lobby", // "lobby" | "voting" | "reveal"
+      wakeLock: null,
+      // Solo Guest
+      hostConn: null,
+      pingInterval: null,
+      // Estado compartido de ronda multidispositivo
+      votedIds: [],
+      myVoteLocked: false,
+      myLastValue: 50
+    };
+
+    const state = {
+      players: ["Jugador 1", "Jugador 2", "Jugador 3"],
+      deck: "ALL", // "ALL", "P", "A", "F"
+      unpopularEnabled: true,
+      seenIds: new Set(),
+      // Estado de la ronda actual
+      roundCount: 0,
+      startPlayerOffset: 0,
+      currentCardIndex: null,
+      turnOrder: [], // índices de jugadores en esta ronda
+      currentTurnPos: 0,
+      votes: [] // { playerIndex, name, color, value }
+    };
+
+    /* =========================================================================
+       PERSISTENCIA EN LOCALSTORAGE
+       ========================================================================= */
+    function loadState() {
+      try {
+        const savedPlayers = JSON.parse(localStorage.getItem(STORAGE_KEYS.PLAYERS));
+        if (Array.isArray(savedPlayers) && savedPlayers.length >= 2 && savedPlayers.length <= 10) {
+          state.players = savedPlayers.map((n, i) => (typeof n === "string" && n.trim() ? n.trim() : `Jugador ${i + 1}`));
+        }
+        const savedSeen = JSON.parse(localStorage.getItem(STORAGE_KEYS.SEEN));
+        if (Array.isArray(savedSeen)) {
+          state.seenIds = new Set(savedSeen.filter(id => Number.isInteger(id) && id >= 0 && id < CARDS.length));
+        }
+        const savedDeck = localStorage.getItem(STORAGE_KEYS.DECK);
+        if (["ALL", "P", "A", "F"].includes(savedDeck)) {
+          state.deck = savedDeck;
+        }
+        const savedUnpop = localStorage.getItem(STORAGE_KEYS.UNPOPULAR);
+        if (savedUnpop !== null) {
+          state.unpopularEnabled = savedUnpop === "true";
+        }
+      } catch (e) {
+        console.warn("No se pudo cargar localStorage:", e);
+      }
+    }
+
+    function savePlayers() {
+      try { localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(state.players)); } catch (e) {}
+    }
+    function saveSeen() {
+      try { localStorage.setItem(STORAGE_KEYS.SEEN, JSON.stringify([...state.seenIds])); } catch (e) {}
+    }
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.DECK, state.deck);
+        localStorage.setItem(STORAGE_KEYS.UNPOPULAR, String(state.unpopularEnabled));
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       UTILIDADES DE UI Y NAVEGACIÓN
+       ========================================================================= */
+    function showScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function getAvailableCardIndices(deckType) {
+      const pool = [];
+      for (let i = 0; i < CARDS.length; i++) {
+        if ((deckType === "ALL" || CARDS[i][0] === deckType) && !state.seenIds.has(i)) {
+          pool.push(i);
+        }
+      }
+      return pool;
+    }
+
+    function updateDeckCounts() {
+      const decks = ["ALL", "P", "A", "F"];
+      decks.forEach(d => {
+        const rem = getAvailableCardIndices(d).length;
+        const text = `${rem} disponibles`;
+        const elMain = document.getElementById(`count-${d}`);
+        const elQuick = document.getElementById(`qcount-${d}`);
+        const elHost = document.getElementById(`hcount-${d}`);
+        if (elMain) elMain.textContent = text;
+        if (elQuick) elQuick.textContent = text;
+        if (elHost) elHost.textContent = text;
+      });
+
+      const currentRem = getAvailableCardIndices(state.deck).length;
+      document.getElementById("total-remaining-label").textContent = `${currentRem} sin salir`;
+      const hostRem = document.getElementById("host-remaining-label");
+      if (hostRem) hostRem.textContent = `${currentRem} sin salir`;
+
+      // Marcar selección activa en todos los selectores
+      document.querySelectorAll("#deck-grid .deck-option").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.deck === state.deck);
+      });
+      document.querySelectorAll("#quick-deck-grid .deck-option").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.qdeck === state.deck);
+      });
+      document.querySelectorAll("#host-deck-grid .deck-option").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.hdeck === state.deck);
+      });
+    }
+
+    function copyTextSafe(text, successMsg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (e) {
+        showToast("No se pudo copiar");
+      }
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator && !net.wakeLock) {
+          net.wakeLock = await navigator.wakeLock.request("screen");
+          net.wakeLock.addEventListener("release", () => { net.wakeLock = null; });
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      try {
+        if (net.wakeLock) {
+          net.wakeLock.release();
+          net.wakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       LÓGICA MULTIDISPOSITIVO (PEERJS: HOST & GUEST)
+       ========================================================================= */
+    function generateRoomCode() {
+      let code = "";
+      for (let i = 0; i < 4; i++) {
+        code += ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)];
+      }
+      return code;
+    }
+
+    function cleanupNetwork() {
+      clearInterval(net.pingInterval);
+      net.pingInterval = null;
+      releaseWakeLock();
+      net.conns.forEach(c => { try { c.close(); } catch (e) {} });
+      net.conns.clear();
+      if (net.hostConn) {
+        try { net.hostConn.close(); } catch (e) {}
+        net.hostConn = null;
+      }
+      if (net.peer) {
+        try { net.peer.destroy(); } catch (e) {}
+        net.peer = null;
+      }
+      net.roomPlayers = [];
+      net.secretVotes.clear();
+      net.votedIds = [];
+      net.phase = "lobby";
+      net.myVoteLocked = false;
+      state.mode = "single";
+    }
+
+    function startHostRoom() {
+      const nameInput = document.getElementById("host-name-input");
+      const hostName = nameInput.value.trim() || "Anfitrión";
+      try { localStorage.setItem(STORAGE_KEYS.MY_NAME, hostName); } catch (e) {}
+
+      if (typeof Peer === "undefined") {
+        showToast("Sin conexión para cargar PeerJS");
+        return;
+      }
+
+      cleanupNetwork();
+      state.mode = "host";
+      net.myName = hostName;
+      net.roomCode = generateRoomCode();
+      net.myId = "HOST";
+      net.roomPlayers = [{
+        id: "HOST",
+        name: hostName,
+        color: PLAYER_COLORS[0]
+      }];
+      net.phase = "lobby";
+
+      const btnCreate = document.getElementById("btn-create-room");
+      btnCreate.disabled = true;
+      btnCreate.textContent = "Creando sala...";
+
+      const peerId = PEER_PREFIX + net.roomCode;
+      net.peer = new Peer(peerId, PEER_CONFIG);
+
+      net.peer.on("open", () => {
+        btnCreate.disabled = false;
+        btnCreate.textContent = "Abrir sala y generar código";
+        requestWakeLock();
+        renderLobby();
+        showScreen("screen-lobby");
+        showToast(`Sala ${net.roomCode} lista`);
+      });
+
+      net.peer.on("connection", (conn) => {
+        conn.on("data", (msg) => handleHostMessage(conn, msg));
+        conn.on("close", () => handleGuestDisconnect(conn.peer));
+        conn.on("error", () => handleGuestDisconnect(conn.peer));
+      });
+
+      net.peer.on("error", (err) => {
+        btnCreate.disabled = false;
+        btnCreate.textContent = "Abrir sala y generar código";
+        if (err.type === "unavailable-id") {
+          startHostRoom(); // Reintentar con otro código
+        } else {
+          showToast("Error de red al crear la sala");
+        }
+      });
+    }
+
+    function handleHostMessage(conn, msg) {
+      if (!msg || typeof msg !== "object") return;
+
+      if (msg.type === "ping") {
+        try { conn.send({ type: "pong" }); } catch (e) {}
+        return;
+      }
+
+      if (msg.type === "join") {
+        const guestId = conn.peer;
+        const guestName = (msg.name || "Jugador").trim().slice(0, 18) || "Jugador";
+        const existing = net.roomPlayers.find(p => p.id === guestId);
+
+        if (!existing && net.roomPlayers.length >= 10) {
+          try { conn.send({ type: "error", message: "La sala está llena (máx. 10)" }); } catch (e) {}
+          return;
+        }
+
+        net.conns.set(guestId, conn);
+
+        if (!existing) {
+          const color = PLAYER_COLORS[net.roomPlayers.length % PLAYER_COLORS.length];
+          net.roomPlayers.push({ id: guestId, name: guestName, color });
+        } else {
+          existing.name = guestName;
+        }
+
+        broadcastRoomState();
+        return;
+      }
+
+      if (msg.type === "vote" && net.phase === "voting") {
+        const val = Math.max(0, Math.min(100, parseInt(msg.value, 10) || 50));
+        net.secretVotes.set(conn.peer, val);
+        net.votedIds = Array.from(net.secretVotes.keys());
+        broadcastRoomState();
+        checkAutoReveal();
+      }
+    }
+
+    function handleGuestDisconnect(peerId) {
+      if (state.mode !== "host") return;
+      net.conns.delete(peerId);
+      // En el lobby eliminamos al jugador; en partida mantenemos su sitio si reconecta
+      if (net.phase === "lobby") {
+        net.roomPlayers = net.roomPlayers.filter(p => p.id !== peerId);
+        net.roomPlayers.forEach((p, idx) => { p.color = PLAYER_COLORS[idx % PLAYER_COLORS.length]; });
+      }
+      broadcastRoomState();
+    }
+
+    function broadcastRoomState() {
+      const payload = {
+        type: "state",
+        roomCode: net.roomCode,
+        phase: net.phase,
+        players: net.roomPlayers,
+        deck: state.deck,
+        unpopularEnabled: state.unpopularEnabled,
+        cardIndex: state.currentCardIndex,
+        votedIds: Array.from(net.secretVotes.keys()),
+        votes: net.phase === "reveal" ? state.votes : null
+      };
+
+      net.conns.forEach(conn => {
+        if (conn.open) {
+          try { conn.send(payload); } catch (e) {}
+        }
+      });
+
+      // Actualizar vista del propio anfitrión
+      applyMultiStateToUI(payload);
+    }
+
+    function hostStartMultiRound() {
+      if (net.roomPlayers.length < 2) {
+        showToast("Se necesitan al menos 2 jugadores");
+        return;
+      }
+      state.currentCardIndex = pickRandomCard();
+      state.seenIds.add(state.currentCardIndex);
+      saveSeen();
+      updateDeckCounts();
+
+      net.secretVotes.clear();
+      net.votedIds = [];
+      net.myVoteLocked = false;
+      net.myLastValue = 50;
+      net.phase = "voting";
+      broadcastRoomState();
+    }
+
+    function checkAutoReveal() {
+      if (net.phase !== "voting") return;
+      const allVoted = net.roomPlayers.every(p => net.secretVotes.has(p.id));
+      if (allVoted && net.roomPlayers.length >= 2) {
+        hostRevealMultiRound();
+      }
+    }
+
+    function hostRevealMultiRound() {
+      if (net.phase !== "voting") return;
+      const results = [];
+      net.roomPlayers.forEach((p, idx) => {
+        if (net.secretVotes.has(p.id)) {
+          results.push({
+            playerIndex: idx,
+            name: p.name,
+            color: p.color,
+            value: net.secretVotes.get(p.id)
+          });
+        }
+      });
+      if (results.length === 0) {
+        showToast("Aún no ha votado nadie");
+        return;
+      }
+      state.votes = results;
+      net.phase = "reveal";
+      broadcastRoomState();
+    }
+
+    function connectGuestToRoom(isReconnect = false) {
+      const nameInput = document.getElementById("join-name-input");
+      const codeInput = document.getElementById("join-code-input");
+      const guestName = (isReconnect ? net.myName : nameInput.value.trim()) || "Invitado";
+      const code = (isReconnect ? net.roomCode : codeInput.value.trim().toUpperCase());
+
+      if (code.length !== 4) {
+        showToast("Introduce el código de 4 letras");
+        return;
+      }
+      if (typeof Peer === "undefined") {
+        showToast("Sin conexión para cargar PeerJS");
+        return;
+      }
+
+      try { localStorage.setItem(STORAGE_KEYS.MY_NAME, guestName); } catch (e) {}
+
+      const statusBox = document.getElementById("join-status-msg");
+      const btnJoin = document.getElementById("btn-join-room");
+      if (!isReconnect) {
+        statusBox.textContent = `Conectando a la sala ${code}...`;
+        statusBox.classList.remove("hidden");
+        btnJoin.disabled = true;
+      }
+
+      if (net.peer) {
+        try { net.peer.destroy(); } catch (e) {}
+      }
+      clearInterval(net.pingInterval);
+
+      state.mode = "guest";
+      net.myName = guestName;
+      net.roomCode = code;
+
+      net.peer = new Peer(PEER_CONFIG);
+
+      net.peer.on("open", (id) => {
+        net.myId = id;
+        const conn = net.peer.connect(PEER_PREFIX + code, { reliable: true });
+        net.hostConn = conn;
+
+        conn.on("open", () => {
+          btnJoin.disabled = false;
+          statusBox.classList.add("hidden");
+          document.getElementById("lobby-reconnect-banner").classList.add("hidden");
+          document.getElementById("mvote-reconnect-banner").classList.add("hidden");
+          conn.send({ type: "join", name: guestName });
+
+          // Keep-alive ping cada 15s
+          clearInterval(net.pingInterval);
+          net.pingInterval = setInterval(() => {
+            if (net.hostConn && net.hostConn.open) {
+              try { net.hostConn.send({ type: "ping" }); } catch (e) {}
+            }
+          }, 15000);
+        });
+
+        conn.on("data", (msg) => {
+          if (!msg || typeof msg !== "object") return;
+          if (msg.type === "pong") return;
+          if (msg.type === "error") {
+            showToast(msg.message || "No se pudo entrar");
+            cleanupNetwork();
+            showScreen("screen-join");
+            return;
+          }
+          if (msg.type === "state") {
+            applyMultiStateToUI(msg);
+          }
+        });
+
+        conn.on("close", () => {
+          if (state.mode === "guest") {
+            document.getElementById("lobby-reconnect-banner").classList.remove("hidden");
+            document.getElementById("mvote-reconnect-banner").classList.remove("hidden");
+          }
+        });
+
+        conn.on("error", () => {
+          btnJoin.disabled = false;
+          statusBox.textContent = "No se encontró esa sala. Comprueba el código.";
+          statusBox.classList.remove("hidden");
+        });
+      });
+
+      net.peer.on("error", () => {
+        btnJoin.disabled = false;
+        statusBox.textContent = "No se pudo conectar con la sala. Revisa el código.";
+        statusBox.classList.remove("hidden");
+      });
+    }
+
+    function applyMultiStateToUI(msg) {
+      net.roomCode = msg.roomCode;
+      net.roomPlayers = msg.players || [];
+      net.votedIds = msg.votedIds || [];
+      state.deck = msg.deck || "ALL";
+      state.unpopularEnabled = !!msg.unpopularEnabled;
+
+      const prevCard = state.currentCardIndex;
+      const prevPhase = net.phase;
+      state.currentCardIndex = msg.cardIndex;
+      net.phase = msg.phase;
+
+      if (net.phase === "lobby") {
+        renderLobby();
+        showScreen("screen-lobby");
+        return;
+      }
+
+      if (net.phase === "voting") {
+        const isNewRound = (prevPhase !== "voting" || prevCard !== state.currentCardIndex);
+        if (isNewRound) {
+          net.myVoteLocked = false;
+          net.myLastValue = 50;
+        }
+        renderMultiVoteScreen(isNewRound);
+        showScreen("screen-multi-vote");
+        return;
+      }
+
+      if (net.phase === "reveal") {
+        state.votes = msg.votes || [];
+        renderRevealScreen();
+        showScreen("screen-reveal");
+      }
+    }
+
+    function renderLobby() {
+      document.getElementById("lobby-code-display").textContent = net.roomCode;
+      document.getElementById("lobby-role-badge").textContent =
+        state.mode === "host" ? "Anfitrión" : "Invitado";
+      document.getElementById("lobby-players-count").textContent =
+        `${net.roomPlayers.length} / 10`;
+
+      const chips = document.getElementById("lobby-players-chips");
+      chips.innerHTML = "";
+      net.roomPlayers.forEach(p => {
+        const el = document.createElement("div");
+        el.className = "player-chip";
+        el.innerHTML = `<span class="player-dot" style="background:${p.color}"></span><span>${escapeHtml(p.name)}</span>`;
+        chips.appendChild(el);
+      });
+
+      const isHost = state.mode === "host";
+      document.getElementById("lobby-share-controls").classList.toggle("hidden", !isHost);
+      const startBtn = document.getElementById("btn-host-start-multi");
+      startBtn.classList.toggle("hidden", !isHost);
+      startBtn.disabled = net.roomPlayers.length < 2;
+      startBtn.textContent = net.roomPlayers.length < 2
+        ? "Esperando al menos 2 jugadores..."
+        : `Empezar partida (${net.roomPlayers.length} jugadores)`;
+
+      document.getElementById("guest-lobby-wait").classList.toggle("hidden", isHost);
+    }
+
+    function renderMultiVoteScreen(resetSlider = false) {
+      const [era, topic, left, right] = CARDS[state.currentCardIndex];
+      document.getElementById("mvote-room-code").textContent = net.roomCode;
+
+      const badge = document.getElementById("mvote-era-badge");
+      badge.className = `era-badge era-${era}`;
+      badge.textContent = ERA_NAMES[era];
+
+      document.getElementById("mvote-topic-text").textContent = topic;
+      document.getElementById("mvote-left-label").textContent = left;
+      document.getElementById("mvote-right-label").textContent = right;
+
+      const me = net.roomPlayers.find(p => p.id === net.myId) || net.roomPlayers[0];
+      const myColor = me ? me.color : "#18181B";
+
+      const slider = document.getElementById("mvote-slider");
+      slider.style.setProperty("--thumb-color", myColor);
+      if (resetSlider) {
+        slider.value = 50;
+        document.getElementById("mvote-slider-num").textContent = "50";
+      }
+      document.getElementById("mvote-slider-num").style.color = myColor;
+
+      const lockBtn = document.getElementById("btn-lock-multi-vote");
+      const hint = document.getElementById("mvote-slider-hint");
+      if (net.myVoteLocked) {
+        lockBtn.textContent = "✓ Voto fijado (toca para actualizar)";
+        hint.textContent = "Puedes moverlo y volver a fijar antes de revelar";
+      } else {
+        lockBtn.textContent = "Fijar mi voto";
+        hint.textContent = "Desliza en secreto y fija tu voto";
+      }
+
+      // Chips de estado de voto
+      const readyCount = net.votedIds.length;
+      document.getElementById("mvote-ready-count").textContent =
+        `${readyCount} de ${net.roomPlayers.length} listos`;
+
+      const chips = document.getElementById("mvote-status-chips");
+      chips.innerHTML = "";
+      net.roomPlayers.forEach(p => {
+        const hasVoted = net.votedIds.includes(p.id);
+        const el = document.createElement("div");
+        el.className = "player-chip" + (hasVoted ? " voted" : "");
+        el.innerHTML = `
+          <span class="player-dot" style="background:${p.color}"></span>
+          <span>${escapeHtml(p.name)}</span>
+          ${hasVoted ? '<span class="chip-check">✓</span>' : ""}
+        `;
+        chips.appendChild(el);
+      });
+
+      document.getElementById("mvote-host-controls").classList.toggle("hidden", state.mode !== "host");
+    }
+
+    function submitMultiVote() {
+      const val = parseInt(document.getElementById("mvote-slider").value, 10);
+      net.myLastValue = val;
+      net.myVoteLocked = true;
+
+      if (state.mode === "host") {
+        net.secretVotes.set("HOST", val);
+        net.votedIds = Array.from(net.secretVotes.keys());
+        broadcastRoomState();
+        checkAutoReveal();
+      } else if (state.mode === "guest" && net.hostConn && net.hostConn.open) {
+        net.hostConn.send({ type: "vote", value: val });
+        renderMultiVoteScreen(false);
+        showToast("Voto enviado");
+      } else {
+        showToast("Sin conexión con el anfitrión");
+      }
+    }
+
+    /* =========================================================================
+       PANTALLA DE REVELACIÓN: ESPECTRO ANTI-SOLAPAMIENTO + OPINIÓN IMPOPULAR
+       ========================================================================= */
+    function renderRevealScreen() {
+      const [era, topic, left, right] = CARDS[state.currentCardIndex];
+
+      const badge = document.getElementById("reveal-era-badge");
+      badge.className = `era-badge era-${era}`;
+      badge.textContent = ERA_NAMES[era];
+
+      document.getElementById("reveal-topic-text").textContent = topic;
+      document.getElementById("reveal-left-label").textContent = left;
+      document.getElementById("reveal-right-label").textContent = right;
+
+      // Ordenar votos de izquierda (0) a derecha (100)
+      const sorted = [...state.votes].sort((a, b) => a.value - b.value);
+      const mean = sorted.reduce((acc, v) => acc + v.value, 0) / sorted.length;
+      const meanRounded = Math.round(mean);
+
+      document.getElementById("reveal-mean-text").textContent = `Media: ${meanRounded}`;
+
+      // Renderizar espectro con distribución vertical inteligente para evitar solapamientos
+      const markersArea = document.getElementById("markers-area");
+      const track = document.getElementById("spectrum-track-reveal");
+      markersArea.innerHTML = "";
+      track.innerHTML = "";
+
+      // Línea discontinua de la media
+      const meanLine = document.createElement("div");
+      meanLine.className = "mean-line-vertical";
+      meanLine.style.left = `${mean}%`;
+      const meanTag = document.createElement("span");
+      meanTag.className = "mean-tag";
+      meanTag.textContent = `Media ${meanRounded}`;
+      meanLine.appendChild(meanTag);
+      markersArea.appendChild(meanLine);
+
+      // Asignación de niveles (filas) si dos burbujas están a menos de 22 puntos de distancia
+      const rowLastPos = []; // guarda la última posición X ocupada en cada fila
+      const MIN_GAP = 22;
+      const placements = sorted.map(v => {
+        let row = 0;
+        while (row < rowLastPos.length && (v.value - rowLastPos[row]) < MIN_GAP) {
+          row++;
+        }
+        rowLastPos[row] = v.value;
+        return { ...v, row };
+      });
+
+      const totalRows = Math.max(1, rowLastPos.length);
+      const ROW_HEIGHT = 34;
+      const areaHeight = totalRows * ROW_HEIGHT + 16;
+      markersArea.style.height = `${areaHeight}px`;
+
+      placements.forEach(item => {
+        // Limitar visualmente el centro de la burbuja entre 8% y 92% para que no se corte en bordes
+        const clampedX = Math.max(8, Math.min(92, item.value));
+        const bottomOffset = item.row * ROW_HEIGHT + 8;
+
+        const marker = document.createElement("div");
+        marker.className = "marker-item";
+        marker.style.left = `${clampedX}%`;
+        marker.style.bottom = `0px`;
+
+        const bubble = document.createElement("div");
+        bubble.className = "marker-bubble";
+        bubble.style.backgroundColor = item.color;
+        bubble.textContent = item.name;
+
+        const stem = document.createElement("div");
+        stem.className = "marker-stem";
+        stem.style.backgroundColor = item.color;
+        stem.style.height = `${bottomOffset}px`;
+
+        marker.appendChild(bubble);
+        marker.appendChild(stem);
+        markersArea.appendChild(marker);
+
+        // Punto exacto sobre la barra
+        const dot = document.createElement("div");
+        dot.className = "track-dot";
+        dot.style.left = `${item.value}%`;
+        dot.style.backgroundColor = item.color;
+        track.appendChild(dot);
+      });
+
+      // Mecánica de Opinión Impopular
+      renderUnpopularCard(sorted, mean);
+
+      // Lista compacta ordenada
+      const list = document.getElementById("results-list");
+      list.innerHTML = "";
+      sorted.forEach(v => {
+        const row = document.createElement("div");
+        row.className = "result-row";
+        row.innerHTML = `
+          <div class="result-left">
+            <span class="player-dot" style="background:${v.color}"></span>
+            <span>${escapeHtml(v.name)}</span>
+          </div>
+          <span class="result-score">${v.value}</span>
+        `;
+        list.appendChild(row);
+      });
+
+      // Ajustar botones según el modo (1 móvil / Host / Guest)
+      const isGuest = state.mode === "guest";
+      document.getElementById("btn-next-round").classList.toggle("hidden", isGuest);
+      document.getElementById("btn-open-settings").classList.toggle("hidden", isGuest);
+      document.getElementById("btn-quick-deck-reveal").classList.toggle("hidden", isGuest);
+      document.getElementById("guest-reveal-wait").classList.toggle("hidden", !isGuest);
+    }
+
+    function renderUnpopularCard(sorted, mean) {
+      const card = document.getElementById("highlight-card");
+      if (!state.unpopularEnabled) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      const kicker = document.getElementById("highlight-kicker");
+      const title = document.getElementById("highlight-title");
+      const desc = document.getElementById("highlight-desc");
+      card.classList.remove("hidden");
+
+      const n = sorted.length;
+
+      if (n === 2) {
+        const diff = Math.abs(sorted[1].value - sorted[0].value);
+        kicker.textContent = "Veredicto en pareja";
+        if (diff >= 35) {
+          title.textContent = `Choque total (${diff} pts de diferencia) — ¡Toca debatir!`;
+          desc.textContent = "Estáis en polos muy distintos. Defended vuestra postura.";
+        } else if (diff <= 15) {
+          title.textContent = `Conexión total (solo ${diff} pts de diferencia)`;
+          desc.textContent = "Pensáis prácticamente igual en este tema.";
+        } else {
+          title.textContent = `Puntos de vista distintos (${diff} pts de diferencia)`;
+          desc.textContent = "Hay matices interesantes que vale la pena comentar.";
+        }
+        return;
+      }
+
+      // 3 o más jugadores
+      const range = sorted[n - 1].value - sorted[0].value;
+      let maxDist = -1;
+      const distances = sorted.map(v => {
+        const d = Math.abs(v.value - mean);
+        if (d > maxDist) maxDist = d;
+        return { ...v, dist: d };
+      });
+
+      if (maxDist <= 10) {
+        kicker.textContent = "Veredicto del grupo";
+        title.textContent = "Consenso total: pensáis casi igual";
+        desc.textContent = `Todo el grupo se ha concentrado en un margen de apenas ${range} puntos.`;
+        return;
+      }
+
+      const outliers = distances.filter(v => Math.abs(v.dist - maxDist) < 0.01);
+
+      if (maxDist > 10) {
+        kicker.textContent = "Opinión impopular";
+        if (outliers.length === 1) {
+          title.textContent = `Opinión impopular: ${outliers[0].name}`;
+          desc.textContent = `Se desmarca ${Math.round(maxDist)} puntos de la media del grupo. ¡Te toca defender tu postura!`;
+        } else {
+          const names = outliers.map(o => o.name).join(" y ");
+          title.textContent = `Opinión impopular compartida: ${names}`;
+          desc.textContent = `Empatan como las posturas más alejadas de la media (${Math.round(maxDist)} pts). ¡A debatir!`;
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    /* =========================================================================
+       EVENTOS E INICIALIZACIÓN
+       ========================================================================= */
+    function bindEvents() {
+      // Navegación desde Inicio
+      document.getElementById("btn-go-host").addEventListener("click", () => {
+        updateDeckCounts();
+        showScreen("screen-host-setup");
+      });
+      document.getElementById("btn-go-join").addEventListener("click", () => {
+        showScreen("screen-join");
+      });
+      document.getElementById("btn-go-single").addEventListener("click", () => {
+        state.mode = "single";
+        updateDeckCounts();
+        renderPlayersList();
+        showScreen("screen-setup");
+      });
+
+      // Botones de volver a Inicio
+      document.getElementById("btn-back-home-host").addEventListener("click", () => showScreen("screen-home"));
+      document.getElementById("btn-back-home-join").addEventListener("click", () => showScreen("screen-home"));
+      document.getElementById("btn-back-home-single").addEventListener("click", () => showScreen("screen-home"));
+      document.getElementById("btn-leave-lobby").addEventListener("click", () => {
+        cleanupNetwork();
+        showScreen("screen-home");
+      });
+      document.getElementById("btn-leave-multi-vote").addEventListener("click", () => {
+        cleanupNetwork();
+        showScreen("screen-home");
+      });
+
+      // Crear sala y unirse
+      document.getElementById("btn-create-room").addEventListener("click", startHostRoom);
+      document.getElementById("btn-join-room").addEventListener("click", () => connectGuestToRoom(false));
+      document.getElementById("btn-reconnect-lobby").addEventListener("click", () => connectGuestToRoom(true));
+      document.getElementById("btn-reconnect-vote").addEventListener("click", () => connectGuestToRoom(true));
+
+      // Compartir sala
+      document.getElementById("btn-copy-code").addEventListener("click", () => {
+        copyTextSafe(net.roomCode, `Código ${net.roomCode} copiado`);
+      });
+      document.getElementById("btn-copy-link").addEventListener("click", () => {
+        const base = window.location.href.split("?")[0];
+        const url = `${base}?sala=${net.roomCode}`;
+        copyTextSafe(url, "Enlace de la sala copiado");
+      });
+      document.getElementById("btn-share-wa").addEventListener("click", () => {
+        const base = window.location.href.split("?")[0];
+        const url = `${base}?sala=${net.roomCode}`;
+        const text = `Únete a mi partida de ¿Dónde Pones la Raya? Código: ${net.roomCode} 👉 ${url}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+      });
+
+      // Empezar y votar en modo multidispositivo
+      document.getElementById("btn-host-start-multi").addEventListener("click", hostStartMultiRound);
+      document.getElementById("mvote-slider").addEventListener("input", (e) => {
+        document.getElementById("mvote-slider-num").textContent = e.target.value;
+      });
+      document.getElementById("btn-lock-multi-vote").addEventListener("click", submitMultiVote);
+      document.getElementById("btn-host-reveal-now").addEventListener("click", hostRevealMultiRound);
+
+      // Añadir jugador (modo 1 móvil)
+      // Selector de mazo en inicio (1 móvil)
+      document.querySelectorAll("#deck-grid .deck-option").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.deck = btn.dataset.deck;
+          saveSettings();
+          updateDeckCounts();
+        });
+      });
+
+      // Selector de mazo en Crear Sala (Host)
+      document.querySelectorAll("#host-deck-grid .deck-option").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.deck = btn.dataset.hdeck;
+          saveSettings();
+          updateDeckCounts();
+        });
+      });
+
+      // Selector de mazo rápido (modal)
+      document.querySelectorAll("#quick-deck-grid .deck-option").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.deck = btn.dataset.qdeck;
+          saveSettings();
+          updateDeckCounts();
+          showToast(`Mazo cambiado a ${state.deck === "ALL" ? "Aleatorio" : ERA_NAMES[state.deck]}`);
+        });
+      });
+
+      // Toggles de Opinión Impopular (sincronizados en las 3 pantallas)
+      const mainToggle = document.getElementById("toggle-unpopular");
+      const quickToggle = document.getElementById("quick-toggle-unpopular");
+      const hostToggle = document.getElementById("host-toggle-unpopular");
+      mainToggle.checked = state.unpopularEnabled;
+      quickToggle.checked = state.unpopularEnabled;
+      hostToggle.checked = state.unpopularEnabled;
+
+      function syncUnpopular(val) {
+        state.unpopularEnabled = val;
+        mainToggle.checked = val;
+        quickToggle.checked = val;
+        hostToggle.checked = val;
+        saveSettings();
+      }
+      mainToggle.addEventListener("change", () => syncUnpopular(mainToggle.checked));
+      quickToggle.addEventListener("change", () => syncUnpopular(quickToggle.checked));
+      hostToggle.addEventListener("change", () => syncUnpopular(hostToggle.checked));
+
+      // Empezar partida (modo 1 móvil)
+      document.getElementById("btn-start-game").addEventListener("click", () => {
+        state.mode = "single";
+        startNewRound();
+      });
+      // Siguiente situación (funciona en 1 móvil y en Host multidispositivo)
+      document.getElementById("btn-next-round").addEventListener("click", () => {
+        if (state.mode === "host") {
+          hostStartMultiRound();
+        } else {
+          startNewRound();
+        }
+      });
+
+      // Volver a configuración / ajustes
+      document.getElementById("btn-open-settings").addEventListener("click", () => {
+        if (state.mode === "host") {
+          updateDeckCounts();
+          document.getElementById("modal-quick").classList.add("open");
+        } else {
+          updateDeckCounts();
+          renderPlayersList();
+          showScreen("screen-setup");
+        }
+      });
+      document.getElementById("btn-back-setup-pass").addEventListener("click", () => {
+        updateDeckCounts();
+        renderPlayersList();
+        showScreen("screen-setup");
+      });
+
+      // Modales
+      const modalHow = document.getElementById("modal-how");
+      const modalReset = document.getElementById("modal-reset");
+      const modalQuick = document.getElementById("modal-quick");
+
+      document.getElementById("btn-how-to-play").addEventListener("click", () => modalHow.classList.add("open"));
+      document.getElementById("btn-how-to-play-home").addEventListener("click", () => modalHow.classList.add("open"));
+      document.getElementById("btn-close-how").addEventListener("click", () => modalHow.classList.remove("open"));
+
+      document.getElementById("btn-reset-seen").addEventListener("click", () => modalReset.classList.add("open"));
+      document.getElementById("btn-reset-seen-host").addEventListener("click", () => modalReset.classList.add("open"));
+      document.getElementById("btn-cancel-reset").addEventListener("click", () => modalReset.classList.remove("open"));
+      document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+        state.seenIds.clear();
+        saveSeen();
+        updateDeckCounts();
+        modalReset.classList.remove("open");
+        showToast("Mazo reiniciado: 360 situaciones listas");
+      });
+
+      document.getElementById("btn-quick-deck-pass").addEventListener("click", () => {
+        updateDeckCounts();
+        modalQuick.classList.add("open");
+      });
+      document.getElementById("btn-quick-deck-reveal").addEventListener("click", () => {
+        updateDeckCounts();
+        modalQuick.classList.add("open");
+      });
+      document.getElementById("btn-close-quick").addEventListener("click", () => {
+        modalQuick.classList.remove("open");
+      });
+
+      // Cerrar modales al tocar fuera
+      [modalHow, modalReset, modalQuick].forEach(m => {
+        m.addEventListener("click", (e) => {
+          if (e.target === m) m.classList.remove("open");
+        });
+      });
+    }
+
+    // Arrancar aplicación
+    loadState();
+    renderPlayersList();
+    updateDeckCounts();
+    bindEvents();
+
+    // Pre-rellenar nombre guardado y detectar ?sala=XXXX en la URL
+    try {
+      const savedName = localStorage.getItem(STORAGE_KEYS.MY_NAME);
+      if (savedName) {
+        document.getElementById("host-name-input").value = savedName;
+        document.getElementById("join-name-input").value = savedName;
+      }
+      const params = new URLSearchParams(window.location.search);
+      const salaParam = (params.get("sala") || "").trim().toUpperCase();
+      if (salaParam.length === 4) {
+        document.getElementById("join-code-input").value = salaParam;
+        showScreen("screen-join");
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>

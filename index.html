@@ -15,7 +15,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
-      --thumb-color: #0f172a;
+      --thumb-color: #111827;
     }
 
     body {
@@ -64,7 +64,7 @@
       border-radius: 9999px;
       background: var(--thumb-color);
       border: 4px solid #ffffff;
-      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.28);
       cursor: grab;
       transition: transform 0.1s ease;
     }
@@ -80,8 +80,40 @@
       border-radius: 9999px;
       background: var(--thumb-color);
       border: 4px solid #ffffff;
-      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.28);
       cursor: grab;
+    }
+
+    /* Selector de color */
+    .color-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .color-swatch.selected {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0f172a;
+    }
+
+    .color-swatch.taken {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .color-swatch.taken::after {
+      content: "×";
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
     }
 
     /* Toast flotante */
@@ -183,15 +215,21 @@
         <span class="w-16"></span>
       </div>
 
-      <div class="p-4 rounded-2xl bg-white border border-slate-200 mb-3 shadow-sm">
-        <label for="host-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Tu nombre</label>
-        <input id="host-name-input" type="text" maxlength="18" placeholder="Ej. Marta" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-base font-semibold text-slate-900 focus:outline-none focus:border-slate-900 focus:bg-white" />
+      <div class="p-4 rounded-2xl bg-white border border-slate-200 mb-3 shadow-sm space-y-4">
+        <div>
+          <label for="host-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Tu nombre</label>
+          <input id="host-name-input" type="text" maxlength="18" placeholder="Ej. Marta" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-base font-semibold text-slate-900 focus:outline-none focus:border-slate-900 focus:bg-white" />
+        </div>
+        <div>
+          <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Tu color</span>
+          <div id="host-color-picker" class="flex flex-wrap gap-2.5"></div>
+        </div>
       </div>
 
       <div class="p-4 rounded-2xl bg-white border border-slate-200 mb-3 shadow-sm">
         <div class="flex items-center justify-between mb-2.5">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Categoría</span>
-          <span id="host-cat-count" class="text-xs font-semibold text-slate-400">Quedan 500 / 500</span>
+          <span id="host-cat-count" class="text-xs font-semibold text-slate-400">500 situaciones</span>
         </div>
         <div id="host-cat-grid" class="grid grid-cols-2 gap-2"></div>
       </div>
@@ -223,6 +261,10 @@
         <div>
           <label for="join-code-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Código de 4 letras</label>
           <input id="join-code-input" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-2xl font-extrabold tracking-[0.3em] text-center uppercase text-slate-900 focus:outline-none focus:border-slate-900 focus:bg-white" />
+        </div>
+        <div>
+          <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Tu color</span>
+          <div id="join-color-picker" class="flex flex-wrap gap-2.5"></div>
         </div>
       </div>
 
@@ -258,11 +300,20 @@
         </div>
       </div>
 
+      <!-- Selector de color propio en el lobby -->
+      <div class="p-4 rounded-2xl bg-white border border-slate-200 mb-3 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Tu color</span>
+          <span class="text-[11px] font-medium text-slate-400">Los marcados con × están ocupados</span>
+        </div>
+        <div id="lobby-color-picker" class="flex flex-wrap gap-2.5"></div>
+      </div>
+
       <!-- Selector de categoría en lobby (solo anfitrión) -->
       <div id="lobby-cat-box" class="hidden p-4 rounded-2xl bg-white border border-slate-200 mb-3 shadow-sm">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Categoría</span>
-          <span id="lobby-cat-count" class="text-xs font-semibold text-slate-400">Quedan 500 / 500</span>
+          <span id="lobby-cat-count" class="text-xs font-semibold text-slate-400">500 situaciones</span>
         </div>
         <div id="lobby-cat-grid" class="grid grid-cols-2 gap-2"></div>
       </div>
@@ -299,11 +350,8 @@
 
       <div class="p-5 rounded-2xl bg-white border border-slate-200 mb-3 shadow-sm">
         <div class="flex items-center justify-between mb-2">
-          <span id="ovote-round-label" class="text-xs font-bold uppercase tracking-wider text-slate-400">Ronda 1</span>
-          <div class="flex items-center gap-2">
-            <span id="ovote-deck-count" class="text-[11px] font-semibold text-slate-400">Quedan 500 / 500</span>
-            <button id="btn-skip-online" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100">↻ Saltar</button>
-          </div>
+          <span id="ovote-round-label" class="text-xs font-bold uppercase tracking-wider text-slate-500">Ronda 1</span>
+          <button id="btn-skip-online" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100">↻ Saltar</button>
         </div>
         <p id="ovote-topic" class="text-lg font-bold text-slate-900 leading-snug"></p>
       </div>
@@ -343,6 +391,9 @@
         <button id="btn-reveal-online" type="button" class="hidden w-full py-3 px-4 rounded-2xl bg-white border border-slate-300 text-slate-900 text-sm font-semibold hover:bg-slate-50">
           Revelar ya
         </button>
+        <button id="btn-finish-ovote" type="button" class="hidden w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+          Finalizar partida y ver estadísticas
+        </button>
       </div>
     </section>
 
@@ -361,6 +412,7 @@
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Jugadores (2–10)</span>
           <span id="single-players-count" class="text-xs font-semibold text-slate-400">3 jugadores</span>
         </div>
+        <p class="text-[11px] text-slate-400 mb-2.5">Toca el círculo de color para cambiarlo</p>
         <div id="single-players-list" class="flex flex-col gap-2 mb-2.5"></div>
         <button id="btn-add-single-player" type="button" class="w-full py-2.5 rounded-xl border border-dashed border-slate-300 text-xs font-semibold text-slate-500 hover:border-slate-900 hover:text-slate-900 transition">
           + Añadir jugador
@@ -370,7 +422,7 @@
       <div class="p-4 rounded-2xl bg-white border border-slate-200 mb-3 shadow-sm">
         <div class="flex items-center justify-between mb-2.5">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Categoría</span>
-          <span id="single-cat-count" class="text-xs font-semibold text-slate-400">Quedan 500 / 500</span>
+          <span id="single-cat-count" class="text-xs font-semibold text-slate-400">500 situaciones</span>
         </div>
         <div id="single-cat-grid" class="grid grid-cols-2 gap-2"></div>
       </div>
@@ -392,7 +444,7 @@
       <div class="flex items-center justify-between mb-4">
         <button id="btn-exit-pass" type="button" class="px-2.5 py-2 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-100">← Ajustes</button>
         <span id="spass-round-label" class="text-sm font-bold text-slate-900">Ronda 1</span>
-        <span id="spass-deck-count" class="text-xs font-semibold text-slate-400">500 / 500</span>
+        <span class="w-16"></span>
       </div>
 
       <div id="spass-pills" class="flex justify-center gap-1.5 mb-6"></div>
@@ -408,6 +460,12 @@
           ↻ Saltar esta situación
         </button>
       </div>
+
+      <div class="mt-auto pt-4 flex justify-center">
+        <button id="btn-finish-spass" type="button" class="hidden px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+          Finalizar partida y ver estadísticas
+        </button>
+      </div>
     </section>
 
     <!-- =====================================================================
@@ -419,6 +477,7 @@
           <span id="svote-dot" class="w-2.5 h-2.5 rounded-full"></span>
           <span id="svote-player-name">Jugador 1</span>
         </div>
+        <span id="svote-round-label" class="text-xs font-bold text-slate-500">Ronda 1</span>
         <span id="svote-era-badge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-blue-50 text-blue-700">Actualidad</span>
       </div>
 
@@ -466,7 +525,7 @@
       <!-- Tarjeta principal del espectro -->
       <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm mb-3">
         <div class="flex items-center justify-between gap-2 mb-2.5">
-          <span id="reveal-deck-count" class="text-[11px] font-semibold text-slate-400">Quedan 500 / 500</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Resultado</span>
           <span id="division-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide"></span>
         </div>
 
@@ -520,7 +579,10 @@
       <!-- Tarjeta Opinión Impopular -->
       <div id="unpop-card" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 mb-3">
         <span id="unpop-kicker" class="block text-[11px] font-extrabold uppercase tracking-wider text-rose-600">Opinión impopular</span>
-        <p id="unpop-title" class="text-base font-extrabold text-slate-900 mt-0.5"></p>
+        <div class="flex items-center gap-2 mt-1">
+          <span id="unpop-dot" class="hidden w-3 h-3 rounded-full shrink-0"></span>
+          <p id="unpop-title" class="text-base font-extrabold text-slate-900"></p>
+        </div>
         <p id="unpop-desc" class="text-xs text-slate-600 mt-1"></p>
       </div>
 
@@ -537,12 +599,59 @@
         <button id="btn-next-round" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 text-white text-base font-semibold active:scale-[0.99] transition">
           Siguiente situación →
         </button>
-        <button id="btn-back-to-lobby" type="button" class="hidden w-full py-3 px-4 rounded-2xl bg-white border border-slate-300 text-slate-900 text-sm font-semibold hover:bg-slate-50">
-          Volver a la sala
-        </button>
+        <div class="grid grid-cols-2 gap-2" id="reveal-secondary-actions">
+          <button id="btn-finish-reveal" type="button" class="py-2.5 px-3 rounded-xl bg-white border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 transition">
+            Finalizar partida
+          </button>
+          <button id="btn-back-to-lobby" type="button" class="hidden py-2.5 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
+            Volver a la sala
+          </button>
+        </div>
         <div id="reveal-guest-wait" class="hidden p-3.5 rounded-2xl bg-slate-100 text-center text-xs font-semibold text-slate-500">
           Esperando a que el anfitrión pase a la siguiente situación...
         </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         10. RESUMEN Y ESTADÍSTICAS FINALES
+         ===================================================================== -->
+    <section id="screen-summary" class="screen flex-col flex-1">
+      <div class="text-center pt-2 pb-4">
+        <span class="inline-block px-3 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold uppercase tracking-wider mb-2">Fin de la partida</span>
+        <h2 class="text-2xl font-extrabold text-slate-900">Resumen de la partida</h2>
+        <p id="summary-meta-line" class="text-xs font-semibold text-slate-500 mt-1">0 rondas · 0 jugadores</p>
+      </div>
+
+      <!-- Temperatura media de la sala -->
+      <div class="p-4 rounded-2xl bg-white border border-slate-200 mb-3 shadow-sm text-center">
+        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Temperatura media de la sala</span>
+        <span id="summary-temp-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide"></span>
+        <p id="summary-temp-desc" class="text-xs text-slate-500 mt-2"></p>
+      </div>
+
+      <!-- Tarjetas de premios y estadísticas -->
+      <div id="summary-awards" class="flex flex-col gap-2.5 mb-3"></div>
+
+      <!-- Mini tabla resumen por jugador -->
+      <div class="p-4 rounded-2xl bg-white border border-slate-200 mb-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Perfil de cada jugador</span>
+          <span class="text-[11px] font-semibold text-slate-400">Intensidad · Impopular</span>
+        </div>
+        <div id="summary-players-table" class="flex flex-col gap-1.5"></div>
+      </div>
+
+      <div class="mt-auto pt-2 flex flex-col gap-2">
+        <button id="btn-summary-new" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 text-white text-base font-semibold active:scale-[0.99] transition">
+          Nueva partida
+        </button>
+        <div id="summary-guest-wait" class="hidden p-3.5 rounded-2xl bg-slate-100 text-center text-xs font-semibold text-slate-500">
+          Esperando al anfitrión...
+        </div>
+        <button id="btn-summary-home" type="button" class="w-full py-3 px-4 rounded-2xl bg-white border border-slate-300 text-slate-800 text-sm font-semibold hover:bg-slate-50 transition">
+          Salir al inicio
+        </button>
       </div>
     </section>
 
@@ -557,7 +666,8 @@
       <div class="space-y-2.5 text-sm text-slate-600 mb-5">
         <p><strong class="text-slate-900">1.</strong> Aparece una situación de Pasado, Actualidad o Futuro con dos extremos opuestos.</p>
         <p><strong class="text-slate-900">2.</strong> Cada persona desliza su marcador en secreto entre 0 y 100.</p>
-        <p><strong class="text-slate-900">3.</strong> Se revelan todas las posturas a la vez, se mide el nivel de división y se destaca la <strong class="text-slate-900">Opinión impopular</strong> para abrir el debate.</p>
+        <p><strong class="text-slate-900">3.</strong> Se revelan todas las posturas a la vez, se mide el nivel de división y se destaca la <strong class="text-slate-900">Opinión impopular</strong>.</p>
+        <p><strong class="text-slate-900">4.</strong> Cuando queráis parar, pulsad <strong class="text-slate-900">Finalizar partida</strong> para ver las estadísticas completas del grupo.</p>
       </div>
       <button id="btn-close-how" type="button" class="w-full py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold">Cerrar</button>
     </div>
@@ -566,11 +676,31 @@
   <div id="modal-reset" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
       <h3 class="text-lg font-extrabold text-slate-900 mb-2">¿Reiniciar historial?</h3>
-      <p class="text-sm text-slate-500 mb-5">Volverán a estar disponibles las 500 situaciones desde cero en este dispositivo.</p>
+      <p class="text-sm text-slate-500 mb-5">Volverán a estar disponibles todas las situaciones desde cero en este dispositivo.</p>
       <div class="grid grid-cols-2 gap-2">
         <button id="btn-cancel-reset" type="button" class="py-2.5 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold">Cancelar</button>
         <button id="btn-confirm-reset" type="button" class="py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold">Reiniciar</button>
       </div>
+    </div>
+  </div>
+
+  <div id="modal-finish" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">¿Finalizar la partida?</h3>
+      <p class="text-sm text-slate-500 mb-5">Se cerrará la partida actual y se mostrarán las estadísticas completas con las rondas jugadas.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-cancel-finish" type="button" class="py-2.5 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold">Seguir jugando</button>
+        <button id="btn-confirm-finish" type="button" class="py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold">Ver estadísticas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal selector de color para 1 Solo Móvil -->
+  <div id="modal-color" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-2xl bg-white p-5 shadow-xl">
+      <h3 id="modal-color-title" class="text-base font-extrabold text-slate-900 mb-3">Elige tu color</h3>
+      <div id="modal-color-grid" class="grid grid-cols-6 gap-3 justify-items-center mb-4"></div>
+      <button id="btn-close-color" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold">Cerrar</button>
     </div>
   </div>
 
@@ -1092,7 +1222,7 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
       "use strict";
 
       // ---------------------------------------------------------------------
-      // 1. CONFIGURACIÓN REAL DE FIREBASE
+      // 1. CONFIGURACIÓN REAL DE FIREBASE Y PALETA DE 12 COLORES
       // ---------------------------------------------------------------------
       const FIREBASE_CONFIG = {
         apiKey: "AIzaSyAUN3HTYNTFLiX0eKm1qeh7_JdiDBFu5AM",
@@ -1105,9 +1235,19 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         measurementId: "G-B56BK2RSR1"
       };
 
-      const COLORS = [
-        "#0f172a", "#e11d48", "#2563eb", "#059669", "#d97706",
-        "#7c3aed", "#0891b2", "#db2777", "#65a30d", "#ea580c"
+      const PALETTE = [
+        { name: "Carbón", hex: "#111827" },
+        { name: "Carmesí", hex: "#E11D48" },
+        { name: "Naranja", hex: "#EA580C" },
+        { name: "Ámbar", hex: "#D97706" },
+        { name: "Esmeralda", hex: "#16A34A" },
+        { name: "Turquesa", hex: "#0D9488" },
+        { name: "Azul", hex: "#2563EB" },
+        { name: "Índigo", hex: "#4F46E5" },
+        { name: "Violeta", hex: "#9333EA" },
+        { name: "Fucsia", hex: "#DB2777" },
+        { name: "Cian", hex: "#0891B2" },
+        { name: "Marrón Tierra", hex: "#78350F" }
       ];
 
       const CATEGORIES = [
@@ -1117,8 +1257,8 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         { id: "futuro", label: "Futuro" }
       ];
 
-      const LS_USED_KEY = "dplr_v5_used";
-      const SS_SESSION_KEY = "dplr_v5_session";
+      const LS_USED_KEY = "dplr_v6_used";
+      const SS_SESSION_KEY = "dplr_v6_session";
 
       // ---------------------------------------------------------------------
       // 2. UTILIDADES BÁSICAS Y TOAST
@@ -1144,7 +1284,6 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         }, 2600);
       }
 
-      // Manejador global de errores discretos
       window.onerror = function (message) {
         showToast("Aviso: " + (message || "Error inesperado"));
         return false;
@@ -1199,30 +1338,91 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         }
       }
 
-      // ---------------------------------------------------------------------
-      // 3. PARSEO SEGURO DE LAS 500 SITUACIONES DESDE <script type="text/plain">
-      // ---------------------------------------------------------------------
-      function parseCards() {
-        const rawEl = $("cards-raw");
-        if (!rawEl) return [];
-        const lines = rawEl.textContent.split(/\r?\n/);
-        const list = [];
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].trim();
-          if (!line) continue;
-          const parts = line.split("|");
-          if (parts.length < 4) continue;
-          list.push({
-            cat: parts[0].trim(),
-            topic: parts[1].trim(),
-            left: parts[2].trim(),
-            right: parts[3].trim()
-          });
-        }
-        return list;
+      function normalizeCat(raw) {
+        const c = String(raw || "").trim().toLowerCase();
+        if (c === "pasado" || c === "actualidad" || c === "futuro") return c;
+        return "actualidad";
       }
 
-      const CARDS = parseCards();
+      // ---------------------------------------------------------------------
+      // 3. PARSEO DE LAS 500 SITUACIONES + CARGA SILENCIOSA DE situaciones.txt
+      // ---------------------------------------------------------------------
+      const CARDS = [];
+      const CARD_TOPICS_SET = {};
+      let baseCardCount = 0;
+      let extraCardCount = 0;
+
+      function appendCardsFromText(text, isExternal) {
+        if (!text) return 0;
+        const lines = text.split(/\r?\n/);
+        let added = 0;
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line || line.charAt(0) === "#") continue;
+          const parts = line.split("|");
+          if (parts.length < 4) continue;
+          const cat = normalizeCat(parts[0]);
+          const topic = parts[1].trim();
+          const left = parts[2].trim();
+          const right = parts[3].trim();
+          if (!topic || !left || !right) continue;
+          const key = topic.toLowerCase();
+          if (CARD_TOPICS_SET[key]) continue;
+          CARD_TOPICS_SET[key] = true;
+          CARDS.push({ cat: cat, topic: topic, left: left, right: right });
+          added++;
+        }
+        if (isExternal) {
+          extraCardCount += added;
+        } else {
+          baseCardCount += added;
+        }
+        return added;
+      }
+
+      function initBaseCards() {
+        const rawEl = $("cards-raw");
+        if (rawEl) {
+          appendCardsFromText(rawEl.textContent, false);
+        }
+      }
+
+      function updateDeckBadges() {
+        const badge = $("home-total-badge");
+        if (badge) {
+          const label = extraCardCount > 0
+            ? baseCardCount + " + " + extraCardCount + " situaciones · 2 a 10 jugadores"
+            : CARDS.length + " situaciones · 2 a 10 jugadores";
+          badge.textContent = label;
+        }
+        const hostCount = $("host-cat-count");
+        if (hostCount) {
+          hostCount.textContent = getIndicesForCategory(state.hostCategory, {}).length + " situaciones";
+        }
+        const singleCount = $("single-cat-count");
+        if (singleCount) {
+          singleCount.textContent = getIndicesForCategory(state.singleCategory, {}).length + " situaciones";
+        }
+      }
+
+      function loadExternalCardsSilently() {
+        try {
+          if (typeof fetch !== "function") return;
+          fetch("./situaciones.txt", { cache: "no-store" })
+            .then(function (res) {
+              if (!res || !res.ok) return null;
+              return res.text();
+            })
+            .then(function (text) {
+              if (!text) return;
+              const added = appendCardsFromText(text, true);
+              if (added > 0) {
+                updateDeckBadges();
+              }
+            })
+            .catch(function () {});
+        } catch (e) {}
+      }
 
       // ---------------------------------------------------------------------
       // 4. ESTADO DE LA APLICACIÓN
@@ -1231,6 +1431,8 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         mode: "single",
         playerId: "p_" + Math.random().toString(36).slice(2, 10),
         playerName: "",
+        hostColor: PALETTE[0].hex,
+        joinColor: PALETTE[1].hex,
         // Firebase lazy
         fbDb: null,
         roomCode: "",
@@ -1240,7 +1442,12 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         lastOnlineCard: -1,
         hostCategory: "aleatorio",
         // Modo 1 solo móvil
-        singlePlayers: ["Jugador 1", "Jugador 2", "Jugador 3"],
+        singlePlayers: [
+          { id: "sp_0", name: "Jugador 1", color: PALETTE[0].hex },
+          { id: "sp_1", name: "Jugador 2", color: PALETTE[1].hex },
+          { id: "sp_2", name: "Jugador 3", color: PALETTE[6].hex }
+        ],
+        singleNextId: 3,
         singleCategory: "aleatorio",
         singleUsed: {},
         singleRound: 0,
@@ -1249,8 +1456,11 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         singleTurnPos: 0,
         singleTurnOffset: 0,
         singleVotes: [],
+        singleHistory: [],
+        editingColorIndex: -1,
         // Wake Lock
-        wakeLock: null
+        wakeLock: null,
+        wakeLockWanted: false
       };
 
       // ---------------------------------------------------------------------
@@ -1276,10 +1486,15 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         } catch (e) {}
       }
 
-      function saveSessionRoom(code, name, playerId) {
+      function saveSessionRoom(code, name, playerId, color) {
         try {
           if (code) {
-            sessionStorage.setItem(SS_SESSION_KEY, JSON.stringify({ code: code, name: name, playerId: playerId }));
+            sessionStorage.setItem(SS_SESSION_KEY, JSON.stringify({
+              code: code,
+              name: name,
+              playerId: playerId,
+              color: color || PALETTE[0].hex
+            }));
           } else {
             sessionStorage.removeItem(SS_SESSION_KEY);
           }
@@ -1297,6 +1512,7 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
       }
 
       function requestWakeLock() {
+        state.wakeLockWanted = true;
         try {
           if ("wakeLock" in navigator && !state.wakeLock) {
             navigator.wakeLock.request("screen").then(function (lock) {
@@ -1310,6 +1526,7 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
       }
 
       function releaseWakeLock() {
+        state.wakeLockWanted = false;
         try {
           if (state.wakeLock) {
             state.wakeLock.release();
@@ -1318,9 +1535,52 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         } catch (e) {}
       }
 
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && state.wakeLockWanted) {
+          requestWakeLock();
+        }
+      });
+
       // ---------------------------------------------------------------------
-      // 6. GESTIÓN DE MAZO Y CATEGORÍAS
+      // 6. SELECTORES DE COLOR Y CATEGORÍAS
       // ---------------------------------------------------------------------
+      function getFirstFreeColor(takenList) {
+        const taken = takenList || [];
+        for (let i = 0; i < PALETTE.length; i++) {
+          if (taken.indexOf(PALETTE[i].hex) === -1) {
+            return PALETTE[i].hex;
+          }
+        }
+        return PALETTE[0].hex;
+      }
+
+      function renderColorPicker(containerId, selectedHex, takenHexes, onPick) {
+        const box = $(containerId);
+        if (!box) return;
+        box.innerHTML = "";
+        const taken = takenHexes || [];
+        for (let i = 0; i < PALETTE.length; i++) {
+          (function (item) {
+            const isSelected = item.hex === selectedHex;
+            const isTaken = !isSelected && taken.indexOf(item.hex) !== -1;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.title = item.name;
+            btn.setAttribute("aria-label", item.name);
+            btn.className = "color-swatch" + (isSelected ? " selected" : "") + (isTaken ? " taken" : "");
+            btn.style.backgroundColor = item.hex;
+            if (isTaken) {
+              btn.disabled = true;
+            } else {
+              btn.addEventListener("click", function () {
+                onPick(item.hex);
+              });
+            }
+            box.appendChild(btn);
+          })(PALETTE[i]);
+        }
+      }
+
       function getIndicesForCategory(cat, usedMap) {
         const result = [];
         for (let i = 0; i < CARDS.length; i++) {
@@ -1335,7 +1595,6 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         let pool = getIndicesForCategory(cat, usedMap);
         let resetDone = false;
         if (pool.length === 0) {
-          // Reiniciar solo las de esa categoría
           for (let i = 0; i < CARDS.length; i++) {
             if (cat === "aleatorio" || CARDS[i].cat === cat) {
               delete usedMap[i];
@@ -1370,14 +1629,371 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
       }
 
       // ---------------------------------------------------------------------
-      // 7. INICIALIZACIÓN PEREZOSA DE FIREBASE
+      // 7. CÁLCULO DE MÉTRICAS DE RONDA Y ESTADÍSTICAS FINALES
+      // ---------------------------------------------------------------------
+      function getDivisionMeta(stdDev) {
+        if (stdDev < 12) {
+          return {
+            label: "🤝 Consenso sospechoso",
+            sub: "Os habéis puesto de acuerdo demasiado fácil.",
+            badgeCls: "bg-emerald-50 text-emerald-700 border border-emerald-200",
+            barCls: "bg-emerald-500",
+            pct: Math.max(12, Math.round((stdDev / 40) * 100))
+          };
+        }
+        if (stdDev < 22) {
+          return {
+            label: "💬 Debate tibio",
+            sub: "Hay matices interesantes que aclarar.",
+            badgeCls: "bg-blue-50 text-blue-700 border border-blue-200",
+            barCls: "bg-blue-500",
+            pct: Math.round((stdDev / 40) * 100)
+          };
+        }
+        if (stdDev < 32) {
+          return {
+            label: "⚡ Tensión en la sala",
+            sub: "El grupo está claramente partido.",
+            badgeCls: "bg-amber-50 text-amber-800 border border-amber-200",
+            barCls: "bg-amber-500",
+            pct: Math.round((stdDev / 40) * 100)
+          };
+        }
+        return {
+          label: "🔥 GUERRA CIVIL",
+          sub: "División máxima. Que empiecen los argumentos.",
+          badgeCls: "bg-rose-600 text-white",
+          barCls: "bg-rose-600",
+          pct: 100
+        };
+      }
+
+      function computeRoundMetrics(votesArr) {
+        if (!votesArr || votesArr.length === 0) {
+          return { mean: 50, stdDev: 0, unpopId: null, unpopDist: 0 };
+        }
+        let sum = 0;
+        for (let i = 0; i < votesArr.length; i++) sum += votesArr[i].value;
+        const mean = sum / votesArr.length;
+
+        let sq = 0;
+        for (let i = 0; i < votesArr.length; i++) {
+          sq += Math.pow(votesArr[i].value - mean, 2);
+        }
+        const stdDev = Math.sqrt(sq / votesArr.length);
+
+        let unpopId = null;
+        let maxDist = -1;
+        if (votesArr.length >= 3) {
+          for (let i = 0; i < votesArr.length; i++) {
+            const othersMean = (sum - votesArr[i].value) / (votesArr.length - 1);
+            const dist = Math.abs(votesArr[i].value - othersMean);
+            if (dist > maxDist) {
+              maxDist = dist;
+              unpopId = votesArr[i].id;
+            }
+          }
+        }
+        return { mean: mean, stdDev: stdDev, unpopId: unpopId, unpopDist: maxDist };
+      }
+
+      function renderSummaryScreen(historyList, playersMap, isOnline, isHost) {
+        const rounds = (historyList || []).filter(function (r) { return r && r.votes && Object.keys(r.votes).length > 0; });
+
+        // Recopilar jugadores presentes
+        const pInfo = {};
+        const pKeys = Object.keys(playersMap || {});
+        for (let i = 0; i < pKeys.length; i++) {
+          const pid = pKeys[i];
+          pInfo[pid] = {
+            id: pid,
+            name: playersMap[pid].name,
+            color: playersMap[pid].color
+          };
+        }
+        for (let r = 0; r < rounds.length; r++) {
+          const vObj = rounds[r].votes || {};
+          const vKeys = Object.keys(vObj);
+          for (let j = 0; j < vKeys.length; j++) {
+            const pid = vKeys[j];
+            if (!pInfo[pid]) {
+              pInfo[pid] = { id: pid, name: vObj[pid].name || "Jugador", color: vObj[pid].color || PALETTE[0].hex };
+            }
+          }
+        }
+
+        const allPlayerIds = Object.keys(pInfo);
+        $("summary-meta-line").textContent =
+          rounds.length + (rounds.length === 1 ? " ronda jugada" : " rondas jugadas") +
+          " · " + allPlayerIds.length + " jugadores";
+
+        // Temperatura media de la sala
+        let stdSum = 0;
+        for (let r = 0; r < rounds.length; r++) {
+          stdSum += Number(rounds[r].stdDev || 0);
+        }
+        const avgStd = rounds.length > 0 ? stdSum / rounds.length : 0;
+        const tempMeta = getDivisionMeta(avgStd);
+        const tempBadge = $("summary-temp-badge");
+        tempBadge.textContent = tempMeta.label;
+        tempBadge.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide " + tempMeta.badgeCls;
+        $("summary-temp-desc").textContent = tempMeta.sub;
+
+        // Estadísticas acumuladas por jugador y por pareja
+        const pStats = {};
+        for (let i = 0; i < allPlayerIds.length; i++) {
+          const pid = allPlayerIds[i];
+          pStats[pid] = {
+            id: pid,
+            name: pInfo[pid].name,
+            color: pInfo[pid].color,
+            roundsCount: 0,
+            distFromCenterSum: 0,
+            distFromOthersSum: 0,
+            distFromOthersCount: 0,
+            unpopCount: 0
+          };
+        }
+
+        const pairStats = {};
+        let mostPolemic = null;
+        let mostConsensus = null;
+        let biggestTwoPlayerClash = null;
+
+        for (let r = 0; r < rounds.length; r++) {
+          const rd = rounds[r];
+          const vObj = rd.votes || {};
+          const vIds = Object.keys(vObj);
+          if (vIds.length === 0) continue;
+
+          if (!mostPolemic || rd.stdDev > mostPolemic.stdDev) mostPolemic = rd;
+          if (!mostConsensus || rd.stdDev < mostConsensus.stdDev) mostConsensus = rd;
+
+          let sumAll = 0;
+          for (let i = 0; i < vIds.length; i++) {
+            sumAll += Number(vObj[vIds[i]].value || 0);
+          }
+
+          for (let i = 0; i < vIds.length; i++) {
+            const pid = vIds[i];
+            const val = Number(vObj[pid].value || 0);
+            const st = pStats[pid];
+            if (!st) continue;
+            st.roundsCount += 1;
+            st.distFromCenterSum += Math.abs(val - 50);
+
+            if (vIds.length >= 2) {
+              const othersMean = (sumAll - val) / (vIds.length - 1);
+              st.distFromOthersSum += Math.abs(val - othersMean);
+              st.distFromOthersCount += 1;
+            }
+            if (rd.unpopId && rd.unpopId === pid) {
+              st.unpopCount += 1;
+            }
+          }
+
+          // Pares
+          for (let i = 0; i < vIds.length; i++) {
+            for (let j = i + 1; j < vIds.length; j++) {
+              const a = vIds[i] < vIds[j] ? vIds[i] : vIds[j];
+              const b = vIds[i] < vIds[j] ? vIds[j] : vIds[i];
+              const key = a + "__" + b;
+              const diff = Math.abs(Number(vObj[a].value || 0) - Number(vObj[b].value || 0));
+              if (!pairStats[key]) {
+                pairStats[key] = { a: a, b: b, diffSum: 0, count: 0 };
+              }
+              pairStats[key].diffSum += diff;
+              pairStats[key].count += 1;
+
+              if (vIds.length === 2) {
+                if (!biggestTwoPlayerClash || diff > biggestTwoPlayerClash.diff) {
+                  biggestTwoPlayerClash = { diff: diff, round: rd, a: vObj[a], b: vObj[b] };
+                }
+              }
+            }
+          }
+        }
+
+        function playerChipHtml(p) {
+          return '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900">' +
+            '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + escapeHtml(p.color) + '"></span>' +
+            '<span>' + escapeHtml(p.name) + '</span></span>';
+        }
+
+        function makeAwardCard(kicker, titleHtml, descText, accentCls) {
+          const div = document.createElement("div");
+          div.className = "p-4 rounded-2xl bg-white border shadow-sm " + (accentCls || "border-slate-200");
+          div.innerHTML =
+            '<span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">' + escapeHtml(kicker) + '</span>' +
+            '<div class="flex flex-wrap items-center gap-1.5 text-sm font-extrabold text-slate-900">' + titleHtml + '</div>' +
+            (descText ? '<p class="text-xs text-slate-500 mt-1.5 leading-relaxed">' + escapeHtml(descText) + '</p>' : '');
+          return div;
+        }
+
+        const awardsBox = $("summary-awards");
+        awardsBox.innerHTML = "";
+
+        const activePlayers = allPlayerIds
+          .map(function (id) { return pStats[id]; })
+          .filter(function (s) { return s.roundsCount > 0; });
+
+        const pairList = Object.keys(pairStats).map(function (k) {
+          const ps = pairStats[k];
+          return {
+            a: pInfo[ps.a],
+            b: pInfo[ps.b],
+            meanDiff: ps.diffSum / ps.count,
+            count: ps.count
+          };
+        });
+
+        // 1. Almas gemelas / Afinidad global
+        if (pairList.length > 0) {
+          pairList.sort(function (x, y) { return x.meanDiff - y.meanDiff; });
+          const bestPair = pairList[0];
+          const affinityPct = Math.max(0, Math.min(100, Math.round(100 - bestPair.meanDiff)));
+          if (activePlayers.length === 2) {
+            awardsBox.appendChild(makeAwardCard(
+              "💞 Vuestra afinidad global",
+              playerChipHtml(bestPair.a) + ' <span class="text-slate-400">&</span> ' + playerChipHtml(bestPair.b) + ' <span class="ml-auto text-emerald-600 font-extrabold">' + affinityPct + '%</span>',
+              "Distancia media de " + Math.round(bestPair.meanDiff) + " puntos entre vuestros votos.",
+              "border-emerald-200"
+            ));
+          } else {
+            awardsBox.appendChild(makeAwardCard(
+              "💞 Almas gemelas (Más afines)",
+              playerChipHtml(bestPair.a) + ' <span class="text-slate-400">&</span> ' + playerChipHtml(bestPair.b) + ' <span class="ml-auto text-emerald-600 font-extrabold">' + affinityPct + '%</span>',
+              "Solo " + Math.round(bestPair.meanDiff) + " puntos de diferencia media en " + bestPair.count + " rondas compartidas.",
+              "border-emerald-200"
+            ));
+          }
+
+          // 2. Polos opuestos (3+ jugadores) o Mayor choque (2 jugadores)
+          if (activePlayers.length >= 3) {
+            const worstPair = pairList[pairList.length - 1];
+            awardsBox.appendChild(makeAwardCard(
+              "⚡ Polos opuestos (Más enfrentados)",
+              playerChipHtml(worstPair.a) + ' <span class="text-rose-500 text-xs">VS</span> ' + playerChipHtml(worstPair.b) + ' <span class="ml-auto text-rose-600 font-extrabold">' + Math.round(worstPair.meanDiff) + ' pts</span>',
+              "Diferencia media de " + Math.round(worstPair.meanDiff) + " puntos en sus posturas.",
+              "border-rose-200"
+            ));
+          } else if (biggestTwoPlayerClash) {
+            awardsBox.appendChild(makeAwardCard(
+              "⚡ Mayor choque de la partida",
+              '<span class="text-rose-600">' + biggestTwoPlayerClash.diff + ' puntos de distancia</span>',
+              "En: \"" + biggestTwoPlayerClash.round.topic + "\"",
+              "border-rose-200"
+            ));
+          }
+        }
+
+        // 3. La oveja negra & 4. Alma del consenso (3+ jugadores)
+        if (activePlayers.length >= 3) {
+          const byOthers = activePlayers.slice().sort(function (x, y) {
+            const ax = x.distFromOthersCount ? x.distFromOthersSum / x.distFromOthersCount : 0;
+            const ay = y.distFromOthersCount ? y.distFromOthersSum / y.distFromOthersCount : 0;
+            return ay - ax;
+          });
+          const blackSheep = byOthers[0];
+          const sheepDist = Math.round(blackSheep.distFromOthersSum / Math.max(1, blackSheep.distFromOthersCount));
+          awardsBox.appendChild(makeAwardCard(
+            "🐑 La oveja negra (Más alejado del resto)",
+            playerChipHtml(blackSheep) + ' <span class="ml-auto text-xs font-bold text-rose-600">' + blackSheep.unpopCount + '× impopular</span>',
+            "Se alejó una media de " + sheepDist + " puntos del resto del grupo.",
+            "border-rose-200"
+          ));
+
+          const consensusSoul = byOthers[byOthers.length - 1];
+          const consDist = Math.round(consensusSoul.distFromOthersSum / Math.max(1, consensusSoul.distFromOthersCount));
+          awardsBox.appendChild(makeAwardCard(
+            "🕊️ Alma del consenso",
+            playerChipHtml(consensusSoul),
+            "El más alineado con el grupo (solo " + consDist + " pts de distancia media al resto)."
+          ));
+        }
+
+        // 5. Sin filtro (más extremo) & 6. El diplomático (más tibio)
+        if (activePlayers.length >= 2) {
+          const byIntensity = activePlayers.slice().sort(function (x, y) {
+            return (y.distFromCenterSum / y.roundsCount) - (x.distFromCenterSum / x.roundsCount);
+          });
+          const extremeP = byIntensity[0];
+          const extremeVal = Math.round(extremeP.distFromCenterSum / extremeP.roundsCount);
+          awardsBox.appendChild(makeAwardCard(
+            "🌶️ Sin filtro (El más extremo)",
+            playerChipHtml(extremeP) + ' <span class="ml-auto text-xs font-bold text-amber-700">±' + extremeVal + ' del centro</span>',
+            "El que más se moja yendo hacia los extremos (0 o 100)."
+          ));
+
+          const diploP = byIntensity[byIntensity.length - 1];
+          const diploVal = Math.round(diploP.distFromCenterSum / diploP.roundsCount);
+          awardsBox.appendChild(makeAwardCard(
+            "⚖️ El diplomático (El más tibio)",
+            playerChipHtml(diploP) + ' <span class="ml-auto text-xs font-bold text-slate-500">±' + diploVal + ' del centro</span>',
+            "El que más busca el equilibrio cerca del punto medio."
+          ));
+        }
+
+        // 7. La ronda más polémica
+        if (mostPolemic) {
+          awardsBox.appendChild(makeAwardCard(
+            "🔥 La ronda más polémica",
+            '<span>' + escapeHtml(mostPolemic.topic) + '</span>',
+            mostPolemic.left + "  ↔  " + mostPolemic.right,
+            "border-amber-200"
+          ));
+        }
+
+        // 8. La ronda de mayor consenso (si 2+ rondas)
+        if (rounds.length >= 2 && mostConsensus) {
+          awardsBox.appendChild(makeAwardCard(
+            "🤝 La ronda de mayor consenso",
+            '<span>' + escapeHtml(mostConsensus.topic) + '</span>',
+            mostConsensus.left + "  ↔  " + mostConsensus.right
+          ));
+        }
+
+        // Mini tabla resumen por jugador
+        const tableBox = $("summary-players-table");
+        tableBox.innerHTML = "";
+        for (let i = 0; i < activePlayers.length; i++) {
+          const s = activePlayers[i];
+          const intensity = Math.round(s.distFromCenterSum / Math.max(1, s.roundsCount));
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 text-xs";
+          row.innerHTML =
+            '<div class="flex items-center gap-2 font-bold text-slate-800 min-w-0">' +
+              '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + escapeHtml(s.color) + '"></span>' +
+              '<span class="truncate">' + escapeHtml(s.name) + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-2 shrink-0 text-[11px] font-semibold text-slate-500">' +
+              '<span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">±' + intensity + '</span>' +
+              '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">' + s.unpopCount + '× imp.</span>' +
+            '</div>';
+          tableBox.appendChild(row);
+        }
+
+        // Botones al pie
+        const newBtn = $("btn-summary-new");
+        const guestWait = $("summary-guest-wait");
+        if (isOnline) {
+          newBtn.textContent = "Nueva partida (misma sala)";
+          newBtn.classList.toggle("hidden", !isHost);
+          guestWait.classList.toggle("hidden", isHost);
+        } else {
+          newBtn.textContent = "Nueva partida";
+          newBtn.classList.remove("hidden");
+          guestWait.classList.add("hidden");
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 8. INICIALIZACIÓN PEREZOSA DE FIREBASE
       // ---------------------------------------------------------------------
       function ensureFirebase() {
         if (state.fbDb) return true;
         try {
-          if (typeof firebase === "undefined") {
-            return false;
-          }
+          if (typeof firebase === "undefined") return false;
           if (!firebase.apps || firebase.apps.length === 0) {
             firebase.initializeApp(FIREBASE_CONFIG);
           }
@@ -1406,7 +2022,7 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
       }
 
       // ---------------------------------------------------------------------
-      // 8. MODO ONLINE (FIREBASE REALTIME DATABASE: rooms/CODIGO)
+      // 9. MODO ONLINE (FIREBASE REALTIME DATABASE)
       // ---------------------------------------------------------------------
       function createOnlineRoom() {
         const nameInput = $("host-name-input");
@@ -1436,7 +2052,7 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         const playersObj = {};
         playersObj[state.playerId] = {
           name: name,
-          color: COLORS[0],
+          color: state.hostColor,
           joinedAt: Date.now()
         };
 
@@ -1450,11 +2066,12 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
           used: {},
           players: playersObj,
           votes: {},
+          history: {},
           createdAt: Date.now()
         };
 
         state.fbDb.ref("rooms/" + code).set(payload).then(function () {
-          saveSessionRoom(code, name, state.playerId);
+          saveSessionRoom(code, name, state.playerId, state.hostColor);
           subscribeToRoom(code);
           requestWakeLock();
           showToast("Sala " + code + " creada");
@@ -1468,7 +2085,7 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         });
       }
 
-      function joinOnlineRoom(codeOverride, nameOverride) {
+      function joinOnlineRoom(codeOverride, nameOverride, colorOverride) {
         const nameInput = $("join-name-input");
         const codeInput = $("join-code-input");
         const errBox = $("join-error-box");
@@ -1476,6 +2093,7 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
 
         const name = (nameOverride !== undefined ? nameOverride : (nameInput ? nameInput.value : "")).trim();
         const code = (codeOverride !== undefined ? codeOverride : (codeInput ? codeInput.value : "")).trim().toUpperCase();
+        const preferredColor = colorOverride || state.joinColor;
 
         if (!name) {
           showToast("Escribe tu nombre");
@@ -1513,9 +2131,9 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
 
           const players = data.players || {};
           const existing = players[state.playerId];
-          const count = Object.keys(players).length;
+          const pIds = Object.keys(players);
 
-          if (!existing && count >= 10) {
+          if (!existing && pIds.length >= 10) {
             if (errBox) {
               errBox.textContent = "La sala " + code + " ya está llena (máximo 10 jugadores).";
               errBox.classList.remove("hidden");
@@ -1523,13 +2141,25 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
             return;
           }
 
-          const color = existing ? existing.color : COLORS[count % COLORS.length];
+          // Comprobar colores ocupados por otros jugadores
+          const takenColors = [];
+          for (let i = 0; i < pIds.length; i++) {
+            if (pIds[i] !== state.playerId && players[pIds[i]].color) {
+              takenColors.push(players[pIds[i]].color);
+            }
+          }
+
+          let finalColor = existing ? existing.color : preferredColor;
+          if (takenColors.indexOf(finalColor) !== -1) {
+            finalColor = getFirstFreeColor(takenColors);
+          }
+
           return roomRef.child("players/" + state.playerId).set({
             name: name,
-            color: color,
+            color: finalColor,
             joinedAt: existing ? existing.joinedAt : Date.now()
           }).then(function () {
-            saveSessionRoom(code, name, state.playerId);
+            saveSessionRoom(code, name, state.playerId, finalColor);
             subscribeToRoom(code);
             requestWakeLock();
             showToast("Conectado a la sala " + code);
@@ -1552,7 +2182,7 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         state.roomCode = "";
         state.roomData = null;
         if (clearSession) {
-          saveSessionRoom("", "", "");
+          saveSessionRoom("", "", "", "");
           releaseWakeLock();
         }
       }
@@ -1595,6 +2225,36 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         });
       }
 
+      function finalizeOnlineReveal(data, votesObjOverride) {
+        if (!state.roomRef || !data) return;
+        const card = CARDS[data.cardIndex] || CARDS[0];
+        const votesObj = votesObjOverride || data.votes || {};
+        const vArr = Object.keys(votesObj).map(function (pid) {
+          return {
+            id: pid,
+            name: votesObj[pid].name,
+            color: votesObj[pid].color,
+            value: votesObj[pid].value
+          };
+        });
+        const metrics = computeRoundMetrics(vArr);
+        const roundNum = data.round || 1;
+        const updates = {};
+        updates["phase"] = "reveal";
+        updates["history/" + roundNum] = {
+          round: roundNum,
+          cardIndex: data.cardIndex || 0,
+          cat: card.cat,
+          topic: card.topic,
+          left: card.left,
+          right: card.right,
+          votes: votesObj,
+          stdDev: metrics.stdDev,
+          unpopId: metrics.unpopId || ""
+        };
+        state.roomRef.update(updates).catch(function () {});
+      }
+
       function submitOnlineVote() {
         if (!state.roomRef || !state.roomData) return;
         const slider = $("ovote-slider");
@@ -1603,18 +2263,19 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         const me = players[state.playerId];
         if (!me) return;
 
-        state.roomRef.child("votes/" + state.playerId).set({
+        const votePayload = {
           name: me.name,
           color: me.color,
           value: val
-        }).then(function () {
+        };
+
+        state.roomRef.child("votes/" + state.playerId).set(votePayload).then(function () {
           showToast("Voto guardado en secreto");
-          // Comprobar si ya votaron todos para revelar automáticamente
           const updatedVotes = Object.assign({}, state.roomData.votes || {});
-          updatedVotes[state.playerId] = true;
+          updatedVotes[state.playerId] = votePayload;
           const totalPlayers = Object.keys(players).length;
           if (Object.keys(updatedVotes).length >= totalPlayers && totalPlayers >= 2) {
-            state.roomRef.child("phase").set("reveal").catch(function () {});
+            finalizeOnlineReveal(state.roomData, updatedVotes);
           }
         }).catch(function () {
           showToast("No se pudo enviar el voto");
@@ -1626,9 +2287,8 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         const playersObj = data.players || {};
         const playerIds = Object.keys(playersObj);
         const cat = data.category || "aleatorio";
-        const usedMap = data.used || {};
-        const remCount = getIndicesForCategory(cat, usedMap).length;
-        const totCount = getIndicesForCategory(cat, {}).length;
+        const historyObj = data.history || {};
+        const completedRounds = Object.keys(historyObj).length;
 
         if (data.phase === "lobby") {
           $("lobby-code-display").textContent = data.code || state.roomCode;
@@ -1636,9 +2296,13 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
 
           const chips = $("lobby-players-chips");
           chips.innerHTML = "";
+          const takenByOthers = [];
+          const me = playersObj[state.playerId];
+
           for (let i = 0; i < playerIds.length; i++) {
             const pid = playerIds[i];
             const p = playersObj[pid];
+            if (pid !== state.playerId && p.color) takenByOthers.push(p.color);
             const chip = document.createElement("span");
             chip.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800";
             chip.innerHTML =
@@ -1647,10 +2311,20 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
             chips.appendChild(chip);
           }
 
+          // Selector de color en lobby
+          if (me) {
+            renderColorPicker("lobby-color-picker", me.color, takenByOthers, function (newHex) {
+              if (state.roomRef) {
+                state.roomRef.child("players/" + state.playerId + "/color").set(newHex);
+                saveSessionRoom(state.roomCode, me.name, state.playerId, newHex);
+              }
+            });
+          }
+
           const catBox = $("lobby-cat-box");
           if (isHost) {
             catBox.classList.remove("hidden");
-            $("lobby-cat-count").textContent = "Quedan " + remCount + " / " + totCount;
+            $("lobby-cat-count").textContent = getIndicesForCategory(cat, {}).length + " situaciones";
             renderCategoryButtons("lobby-cat-grid", cat, function (newCat) {
               if (state.roomRef) state.roomRef.child("category").set(newCat);
             });
@@ -1676,6 +2350,15 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
           return;
         }
 
+        if (data.phase === "summary") {
+          const histList = Object.keys(historyObj)
+            .sort(function (a, b) { return Number(a) - Number(b); })
+            .map(function (k) { return historyObj[k]; });
+          renderSummaryScreen(histList, playersObj, true, isHost);
+          showScreen("screen-summary");
+          return;
+        }
+
         const card = CARDS[data.cardIndex] || CARDS[0];
         const votesObj = data.votes || {};
         const votedCount = Object.keys(votesObj).length;
@@ -1683,7 +2366,6 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         if (data.phase === "voting") {
           $("ovote-room-code").textContent = data.code || state.roomCode;
           $("ovote-round-label").textContent = "Ronda " + (data.round || 1);
-          $("ovote-deck-count").textContent = "Quedan " + remCount + " / " + totCount;
           applyEraBadge($("ovote-era-badge"), card.cat);
           $("ovote-topic").textContent = card.topic;
           $("ovote-left").textContent = card.left;
@@ -1724,14 +2406,17 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
             const hasVoted = Boolean(votesObj[pid]);
             const chip = document.createElement("span");
             chip.className = hasVoted
-              ? "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800"
-              : "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-400";
-            chip.textContent = (hasVoted ? "✓ " : "· ") + p.name;
+              ? "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800"
+              : "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-400";
+            chip.innerHTML =
+              '<span class="w-2 h-2 rounded-full" style="background:' + escapeHtml(p.color) + '"></span>' +
+              '<span>' + (hasVoted ? "✓ " : "") + escapeHtml(p.name) + '</span>';
             vChips.appendChild(chip);
           }
 
           $("btn-skip-online").classList.toggle("hidden", !isHost);
           $("btn-reveal-online").classList.toggle("hidden", !isHost);
+          $("btn-finish-ovote").classList.toggle("hidden", !(isHost && completedRounds >= 1));
 
           showScreen("screen-online-vote");
           return;
@@ -1741,7 +2426,13 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
           const voteList = [];
           const voteKeys = Object.keys(votesObj);
           for (let i = 0; i < voteKeys.length; i++) {
-            voteList.push(votesObj[voteKeys[i]]);
+            const pid = voteKeys[i];
+            voteList.push({
+              id: pid,
+              name: votesObj[pid].name,
+              color: votesObj[pid].color,
+              value: votesObj[pid].value
+            });
           }
 
           renderRevealScreen({
@@ -1749,17 +2440,32 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
             round: data.round || 1,
             votes: voteList,
             canControl: isHost,
-            isOnline: true,
-            remainingCount: remCount,
-            totalCount: totCount
+            isOnline: true
           });
           showScreen("screen-reveal");
         }
       }
 
       // ---------------------------------------------------------------------
-      // 9. MODO 1 SOLO MÓVIL (OFFLINE)
+      // 10. MODO 1 SOLO MÓVIL (OFFLINE)
       // ---------------------------------------------------------------------
+      function openSingleColorModal(playerIdx) {
+        state.editingColorIndex = playerIdx;
+        const p = state.singlePlayers[playerIdx];
+        if (!p) return;
+        $("modal-color-title").textContent = "Color para " + (p.name.trim() || ("Jugador " + (playerIdx + 1)));
+        const taken = [];
+        for (let i = 0; i < state.singlePlayers.length; i++) {
+          if (i !== playerIdx) taken.push(state.singlePlayers[i].color);
+        }
+        renderColorPicker("modal-color-grid", p.color, taken, function (newHex) {
+          state.singlePlayers[playerIdx].color = newHex;
+          $("modal-color").classList.add("hidden");
+          renderSingleSetup();
+        });
+        $("modal-color").classList.remove("hidden");
+      }
+
       function renderSingleSetup() {
         const list = $("single-players-list");
         list.innerHTML = "";
@@ -1767,24 +2473,30 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
 
         for (let i = 0; i < state.singlePlayers.length; i++) {
           (function (idx) {
+            const p = state.singlePlayers[idx];
             const row = document.createElement("div");
             row.className = "flex items-center gap-2";
 
-            const dot = document.createElement("span");
-            dot.className = "w-3 h-3 rounded-full shrink-0";
-            dot.style.background = COLORS[idx % COLORS.length];
+            const colorBtn = document.createElement("button");
+            colorBtn.type = "button";
+            colorBtn.title = "Cambiar color";
+            colorBtn.className = "w-7 h-7 rounded-full shrink-0 border-2 border-white shadow-sm ring-1 ring-slate-200 active:scale-95 transition";
+            colorBtn.style.backgroundColor = p.color;
+            colorBtn.addEventListener("click", function () {
+              openSingleColorModal(idx);
+            });
 
             const input = document.createElement("input");
             input.type = "text";
             input.maxLength = 18;
-            input.value = state.singlePlayers[idx];
+            input.value = p.name;
             input.placeholder = "Jugador " + (idx + 1);
             input.className = "flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-900 focus:bg-white";
             input.addEventListener("input", function () {
-              state.singlePlayers[idx] = input.value;
+              state.singlePlayers[idx].name = input.value;
             });
 
-            row.appendChild(dot);
+            row.appendChild(colorBtn);
             row.appendChild(input);
 
             if (state.singlePlayers.length > 2) {
@@ -1804,10 +2516,7 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         }
 
         $("btn-add-single-player").classList.toggle("hidden", state.singlePlayers.length >= 10);
-
-        const rem = getIndicesForCategory(state.singleCategory, state.singleUsed).length;
-        const tot = getIndicesForCategory(state.singleCategory, {}).length;
-        $("single-cat-count").textContent = "Quedan " + rem + " / " + tot;
+        $("single-cat-count").textContent = getIndicesForCategory(state.singleCategory, {}).length + " situaciones";
 
         renderCategoryButtons("single-cat-grid", state.singleCategory, function (catId) {
           state.singleCategory = catId;
@@ -1844,13 +2553,10 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
 
       function renderSinglePass() {
         const playerIdx = state.singleTurnOrder[state.singleTurnPos];
-        const rawName = (state.singlePlayers[playerIdx] || "").trim() || ("Jugador " + (playerIdx + 1));
-        const color = COLORS[playerIdx % COLORS.length];
+        const p = state.singlePlayers[playerIdx];
+        const rawName = (p.name || "").trim() || ("Jugador " + (playerIdx + 1));
 
         $("spass-round-label").textContent = "Ronda " + state.singleRound;
-        const rem = getIndicesForCategory(state.singleCategory, state.singleUsed).length;
-        const tot = getIndicesForCategory(state.singleCategory, {}).length;
-        $("spass-deck-count").textContent = rem + " / " + tot;
 
         const pills = $("spass-pills");
         pills.innerHTML = "";
@@ -1865,21 +2571,23 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         }
 
         const avatar = $("spass-avatar");
-        avatar.style.background = color;
+        avatar.style.background = p.color;
         avatar.textContent = rawName.charAt(0).toUpperCase();
         $("spass-name").textContent = rawName;
         $("btn-skip-single").classList.toggle("hidden", state.singleTurnPos > 0);
+        $("btn-finish-spass").classList.toggle("hidden", state.singleHistory.length < 1);
       }
 
       function openSingleVote() {
         const playerIdx = state.singleTurnOrder[state.singleTurnPos];
-        const rawName = (state.singlePlayers[playerIdx] || "").trim() || ("Jugador " + (playerIdx + 1));
-        const color = COLORS[playerIdx % COLORS.length];
+        const p = state.singlePlayers[playerIdx];
+        const rawName = (p.name || "").trim() || ("Jugador " + (playerIdx + 1));
         const card = CARDS[state.singleCardIndex] || CARDS[0];
 
-        document.documentElement.style.setProperty("--thumb-color", color);
-        $("svote-dot").style.background = color;
+        document.documentElement.style.setProperty("--thumb-color", p.color);
+        $("svote-dot").style.background = p.color;
         $("svote-player-name").textContent = rawName;
+        $("svote-round-label").textContent = "Ronda " + state.singleRound;
         applyEraBadge($("svote-era-badge"), card.cat);
         $("svote-topic").textContent = card.topic;
         $("svote-left").textContent = card.left;
@@ -1894,72 +2602,50 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
 
       function confirmSingleVote() {
         const playerIdx = state.singleTurnOrder[state.singleTurnPos];
-        const rawName = (state.singlePlayers[playerIdx] || "").trim() || ("Jugador " + (playerIdx + 1));
-        const color = COLORS[playerIdx % COLORS.length];
+        const p = state.singlePlayers[playerIdx];
+        const rawName = (p.name || "").trim() || ("Jugador " + (playerIdx + 1));
         const val = parseInt($("svote-slider").value, 10) || 50;
 
-        state.singleVotes.push({ name: rawName, color: color, value: val });
+        state.singleVotes.push({ id: p.id, name: rawName, color: p.color, value: val });
         state.singleTurnPos += 1;
 
         if (state.singleTurnPos < state.singleTurnOrder.length) {
           renderSinglePass();
           showScreen("screen-single-pass");
         } else {
-          const rem = getIndicesForCategory(state.singleCategory, state.singleUsed).length;
-          const tot = getIndicesForCategory(state.singleCategory, {}).length;
+          const card = CARDS[state.singleCardIndex] || CARDS[0];
+          const metrics = computeRoundMetrics(state.singleVotes);
+          const votesMap = {};
+          for (let i = 0; i < state.singleVotes.length; i++) {
+            const v = state.singleVotes[i];
+            votesMap[v.id] = { name: v.name, color: v.color, value: v.value };
+          }
+          state.singleHistory.push({
+            round: state.singleRound,
+            cardIndex: state.singleCardIndex,
+            cat: card.cat,
+            topic: card.topic,
+            left: card.left,
+            right: card.right,
+            votes: votesMap,
+            stdDev: metrics.stdDev,
+            unpopId: metrics.unpopId || ""
+          });
+
           renderRevealScreen({
-            card: CARDS[state.singleCardIndex] || CARDS[0],
+            card: card,
             round: state.singleRound,
             votes: state.singleVotes,
             canControl: true,
-            isOnline: false,
-            remainingCount: rem,
-            totalCount: tot
+            isOnline: false
           });
           showScreen("screen-reveal");
         }
       }
 
       // ---------------------------------------------------------------------
-      // 10. PANTALLA DE REVELACIÓN (ESPECTRO + POLÉMICA + IMPOPULAR + DUELO)
+      // 11. PANTALLA DE REVELACIÓN (ESPECTRO + POLÉMICA + IMPOPULAR + DUELO)
       // ---------------------------------------------------------------------
-      function getDivisionMeta(stdDev) {
-        if (stdDev < 12) {
-          return {
-            label: "🤝 Consenso sospechoso",
-            sub: "Os habéis puesto de acuerdo demasiado fácil.",
-            badgeCls: "bg-emerald-50 text-emerald-700 border border-emerald-200",
-            barCls: "bg-emerald-500",
-            pct: Math.max(12, Math.round((stdDev / 40) * 100))
-          };
-        }
-        if (stdDev <= 22) {
-          return {
-            label: "💬 Debate tibio",
-            sub: "Hay matices interesantes que aclarar.",
-            badgeCls: "bg-blue-50 text-blue-700 border border-blue-200",
-            barCls: "bg-blue-500",
-            pct: Math.round((stdDev / 40) * 100)
-          };
-        }
-        if (stdDev <= 33) {
-          return {
-            label: "⚡ Tensión en la sala",
-            sub: "El grupo está claramente partido.",
-            badgeCls: "bg-amber-50 text-amber-800 border border-amber-200",
-            barCls: "bg-amber-500",
-            pct: Math.round((stdDev / 40) * 100)
-          };
-        }
-        return {
-          label: "🔥 GUERRA CIVIL",
-          sub: "División máxima. Que empiecen los argumentos.",
-          badgeCls: "bg-rose-600 text-white",
-          barCls: "bg-rose-600",
-          pct: 100
-        };
-      }
-
       function renderRevealScreen(opts) {
         const card = opts.card;
         const votes = opts.votes || [];
@@ -1970,7 +2656,6 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         $("reveal-topic").textContent = card.topic;
         $("reveal-left").textContent = card.left;
         $("reveal-right").textContent = card.right;
-        $("reveal-deck-count").textContent = "Quedan " + opts.remainingCount + " / " + opts.totalCount;
 
         const stageTop = $("reveal-stage-top");
         const stageBottom = $("reveal-stage-bottom");
@@ -1982,6 +2667,7 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         const divSub = $("division-sub");
         const duelCard = $("duel-card");
         const unpopCard = $("unpop-card");
+        const unpopDot = $("unpop-dot");
 
         stageTop.innerHTML = "";
         stageBottom.innerHTML = "";
@@ -1989,6 +2675,7 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         list.innerHTML = "";
         duelCard.classList.add("hidden");
         unpopCard.classList.add("hidden");
+        unpopDot.classList.add("hidden");
 
         if (sorted.length === 0) {
           $("reveal-mean-text").textContent = "Sin votos";
@@ -1997,20 +2684,13 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
           stageTop.style.height = "16px";
           stageBottom.style.height = "16px";
         } else {
-          let sum = 0;
-          for (let i = 0; i < sorted.length; i++) sum += sorted[i].value;
-          const mean = sum / sorted.length;
+          const metrics = computeRoundMetrics(sorted);
+          const mean = metrics.mean;
           const meanRound = Math.round(mean);
           $("reveal-mean-text").textContent = "Media: " + meanRound;
 
           // Termómetro de Polémica
-          let sqDiff = 0;
-          for (let i = 0; i < sorted.length; i++) {
-            sqDiff += Math.pow(sorted[i].value - mean, 2);
-          }
-          const stdDev = Math.sqrt(sqDiff / sorted.length);
-          const meta = getDivisionMeta(stdDev);
-
+          const meta = getDivisionMeta(metrics.stdDev);
           divBadge.textContent = meta.label;
           divBadge.className = "px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide " + meta.badgeCls;
           divBadge.classList.remove("hidden");
@@ -2128,17 +2808,17 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
             }
           } else {
             let furthest = sorted[0];
-            let maxDist = -1;
             for (let i = 0; i < sorted.length; i++) {
-              const d = Math.abs(sorted[i].value - mean);
-              if (d > maxDist) {
-                maxDist = d;
+              if (sorted[i].id === metrics.unpopId) {
                 furthest = sorted[i];
+                break;
               }
             }
+            unpopDot.style.background = furthest.color;
+            unpopDot.classList.remove("hidden");
             $("unpop-kicker").textContent = "Opinión impopular";
             $("unpop-title").textContent = furthest.name + " (" + furthest.value + "/100)";
-            $("unpop-desc").textContent = "Se desmarca " + Math.round(maxDist) + " puntos de la media del grupo. ¡Que explique por qué!";
+            $("unpop-desc").textContent = "Se desmarca " + Math.round(metrics.unpopDist) + " puntos del resto del grupo. ¡Que explique por qué!";
           }
 
           // Lista ordenada de votos
@@ -2158,33 +2838,83 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
 
         // Controles de navegación según rol
         $("btn-next-round").classList.toggle("hidden", !opts.canControl);
-        $("btn-back-to-lobby").classList.toggle("hidden", !(opts.canControl && opts.isOnline));
+        const secActions = $("reveal-secondary-actions");
+        const backLobby = $("btn-back-to-lobby");
+        if (opts.canControl) {
+          secActions.classList.remove("hidden");
+          if (opts.isOnline) {
+            secActions.className = "grid grid-cols-2 gap-2";
+            backLobby.classList.remove("hidden");
+          } else {
+            secActions.className = "grid grid-cols-1 gap-2";
+            backLobby.classList.add("hidden");
+          }
+        } else {
+          secActions.classList.add("hidden");
+        }
         $("reveal-guest-wait").classList.toggle("hidden", opts.canControl || !opts.isOnline);
       }
 
       // ---------------------------------------------------------------------
-      // 11. REGISTRO DE TODOS LOS EVENTOS ANTES DE CUALQUIER STORAGE O FIREBASE
+      // 12. FINALIZAR PARTIDA
+      // ---------------------------------------------------------------------
+      function openFinishModal() {
+        $("modal-finish").classList.remove("hidden");
+      }
+
+      function confirmFinishGame() {
+        $("modal-finish").classList.add("hidden");
+        if (state.mode === "online") {
+          if (state.roomRef) {
+            state.roomRef.child("phase").set("summary").catch(function () {
+              showToast("Error al finalizar la partida");
+            });
+          }
+        } else {
+          const pMap = {};
+          for (let i = 0; i < state.singlePlayers.length; i++) {
+            const p = state.singlePlayers[i];
+            pMap[p.id] = { name: (p.name || "").trim() || ("Jugador " + (i + 1)), color: p.color };
+          }
+          renderSummaryScreen(state.singleHistory, pMap, false, true);
+          showScreen("screen-summary");
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 13. REGISTRO DE TODOS LOS EVENTOS ANTES DE STORAGE O FIREBASE
       // ---------------------------------------------------------------------
       function bindAllEvents() {
         // Inicio
         onClick("btn-go-host", function () {
           const err = $("host-error-box");
           if (err) err.classList.add("hidden");
-          function refreshHostCats() {
-            const tot = getIndicesForCategory(state.hostCategory, {}).length;
-            $("host-cat-count").textContent = "Quedan " + tot + " / " + tot;
+
+          function refreshHostUI() {
+            $("host-cat-count").textContent = getIndicesForCategory(state.hostCategory, {}).length + " situaciones";
             renderCategoryButtons("host-cat-grid", state.hostCategory, function (catId) {
               state.hostCategory = catId;
-              refreshHostCats();
+              refreshHostUI();
+            });
+            renderColorPicker("host-color-picker", state.hostColor, [], function (hex) {
+              state.hostColor = hex;
+              refreshHostUI();
             });
           }
-          refreshHostCats();
+          refreshHostUI();
           showScreen("screen-host-setup");
         });
 
         onClick("btn-go-join", function () {
           const err = $("join-error-box");
           if (err) err.classList.add("hidden");
+          function refreshJoinColor() {
+            renderColorPicker("join-color-picker", state.joinColor, [], function (hex) {
+              state.joinColor = hex;
+              refreshJoinColor();
+            });
+          }
+          refreshJoinColor();
           showScreen("screen-join");
         });
 
@@ -2193,28 +2923,20 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
           showScreen("screen-single-setup");
         });
 
-        onClick("btn-open-how", function () {
-          const m = $("modal-how");
-          if (m) m.classList.remove("hidden");
-        });
-
-        onClick("btn-close-how", function () {
-          const m = $("modal-how");
-          if (m) m.classList.add("hidden");
-        });
+        onClick("btn-open-how", function () { $("modal-how").classList.remove("hidden"); });
+        onClick("btn-close-how", function () { $("modal-how").classList.add("hidden"); });
 
         // Reconexión opcional desde inicio
         onClick("btn-resume-room", function () {
           const sess = readSessionRoom();
           if (!sess) return;
           if (sess.playerId) state.playerId = sess.playerId;
-          joinOnlineRoom(sess.code, sess.name);
+          joinOnlineRoom(sess.code, sess.name, sess.color);
         });
 
         onClick("btn-dismiss-resume", function () {
-          saveSessionRoom("", "", "");
-          const box = $("home-resume-box");
-          if (box) box.classList.add("hidden");
+          saveSessionRoom("", "", "", "");
+          $("home-resume-box").classList.add("hidden");
         });
 
         // Crear / Unirse online
@@ -2244,9 +2966,7 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
           window.open("https://wa.me/?text=" + text, "_blank");
         });
 
-        onClick("btn-start-online", function () {
-          launchOnlineRound(false);
-        });
+        onClick("btn-start-online", function () { launchOnlineRound(false); });
 
         // Votación online
         onClick("btn-leave-ovote", function () {
@@ -2264,36 +2984,39 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         onClick("btn-submit-ovote", submitOnlineVote);
         onClick("btn-skip-online", function () { launchOnlineRound(true); });
         onClick("btn-reveal-online", function () {
-          if (state.roomRef) state.roomRef.child("phase").set("reveal");
+          finalizeOnlineReveal(state.roomData);
         });
+        onClick("btn-finish-ovote", openFinishModal);
 
         // Modo 1 solo móvil
         onClick("btn-back-single", function () { showScreen("screen-home"); });
         onClick("btn-add-single-player", function () {
           if (state.singlePlayers.length < 10) {
-            state.singlePlayers.push("Jugador " + (state.singlePlayers.length + 1));
+            const taken = state.singlePlayers.map(function (p) { return p.color; });
+            state.singlePlayers.push({
+              id: "sp_" + (state.singleNextId++),
+              name: "Jugador " + (state.singlePlayers.length + 1),
+              color: getFirstFreeColor(taken)
+            });
             renderSingleSetup();
           }
         });
+
+        onClick("btn-close-color", function () { $("modal-color").classList.add("hidden"); });
+
         onClick("btn-start-single", function () {
           state.singleRound = 0;
+          state.singleHistory = [];
           startSingleRound(false);
         });
 
-        onClick("btn-reset-history", function () {
-          const m = $("modal-reset");
-          if (m) m.classList.remove("hidden");
-        });
-        onClick("btn-cancel-reset", function () {
-          const m = $("modal-reset");
-          if (m) m.classList.add("hidden");
-        });
+        onClick("btn-reset-history", function () { $("modal-reset").classList.remove("hidden"); });
+        onClick("btn-cancel-reset", function () { $("modal-reset").classList.add("hidden"); });
         onClick("btn-confirm-reset", function () {
           state.singleUsed = {};
           saveUsedHistory();
           renderSingleSetup();
-          const m = $("modal-reset");
-          if (m) m.classList.add("hidden");
+          $("modal-reset").classList.add("hidden");
           showToast("Historial reiniciado (" + CARDS.length + " disponibles)");
         });
 
@@ -2304,6 +3027,7 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
         });
         onClick("btn-open-svote", openSingleVote);
         onClick("btn-skip-single", function () { startSingleRound(true); });
+        onClick("btn-finish-spass", openFinishModal);
 
         const svSlider = $("svote-slider");
         if (svSlider) {
@@ -2325,28 +3049,63 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
           else startSingleRound(false);
         });
 
+        onClick("btn-finish-reveal", openFinishModal);
+
         onClick("btn-back-to-lobby", function () {
           if (state.roomRef) state.roomRef.child("phase").set("lobby");
+        });
+
+        // Modal finalizar partida
+        onClick("btn-cancel-finish", function () { $("modal-finish").classList.add("hidden"); });
+        onClick("btn-confirm-finish", confirmFinishGame);
+
+        // Resumen final
+        onClick("btn-summary-new", function () {
+          if (state.mode === "online") {
+            if (state.roomRef) {
+              state.roomRef.update({
+                phase: "lobby",
+                round: 0,
+                votes: {},
+                history: {}
+              }).catch(function () {
+                showToast("No se pudo reiniciar la sala");
+              });
+            }
+          } else {
+            state.singleRound = 0;
+            state.singleHistory = [];
+            startSingleRound(false);
+          }
+        });
+
+        onClick("btn-summary-home", function () {
+          if (state.mode === "online") unsubscribeFromRoom(true);
+          else releaseWakeLock();
+          showScreen("screen-home");
         });
       }
 
       // ---------------------------------------------------------------------
-      // 12. ARRANQUE SEGURO
+      // 14. ARRANQUE SEGURO
       // ---------------------------------------------------------------------
       function init() {
-        // 1) Registrar todos los botones primero
+        // 1) Parsear las 500 situaciones integradas
+        initBaseCards();
+
+        // 2) Enlazar TODOS los eventos primero
         bindAllEvents();
 
-        // 2) Actualizar insignia con el total real cargado
-        const badge = $("home-total-badge");
-        if (badge) {
-          badge.textContent = CARDS.length + " situaciones · 2 a 10 jugadores";
-        }
+        // 3) Actualizar insignias con el total cargado
+        updateDeckBadges();
 
-        // 3) Cargar historial seguro de localStorage
+        // 4) Cargar historial de localStorage con try/catch
         loadUsedHistory();
 
-        // 4) Comprobar sesión reciente en sessionStorage (banner opcional)
+        // 5) Cargar situaciones externas opcionales (./situaciones.txt) en segundo plano
+        loadExternalCardsSilently();
+
+        // 6) Comprobar sesión reciente en sessionStorage
         const sess = readSessionRoom();
         if (sess) {
           const codeEl = $("home-resume-code");
@@ -2355,13 +3114,17 @@ futuro|Cobrar un impuesto extra a quienes decidan no usar transporte autónomo c
           if (box) box.classList.remove("hidden");
         }
 
-        // 5) Detectar ?sala=XXXX en la URL
+        // 7) Detectar ?sala=XXXX en la URL
         try {
           const params = new URLSearchParams(window.location.search);
           const sala = (params.get("sala") || "").trim().toUpperCase();
           if (sala.length === 4) {
             const codeInput = $("join-code-input");
             if (codeInput) codeInput.value = sala;
+            renderColorPicker("join-color-picker", state.joinColor, [], function (hex) {
+              state.joinColor = hex;
+              renderColorPicker("join-color-picker", state.joinColor, [], arguments.callee);
+            });
             showScreen("screen-join");
           }
         } catch (e) {}
